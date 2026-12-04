@@ -11,7 +11,7 @@ from playwright.async_api import Browser, Playwright, async_playwright
 class BrowserConnection:
     def __init__(
         self,
-        cdp_host: str = "browser-desktop",
+        cdp_host: str = "browser",
         cdp_port: int = 9223,
         timeout: float = 10.0,
     ) -> None:
