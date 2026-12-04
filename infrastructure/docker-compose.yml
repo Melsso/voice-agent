@@ -1,0 +1,48 @@
+services:
+  browser-desktop:
+    build:
+      context: ./browser
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    init: true
+    shm_size: "2gb"
+    stop_grace_period: 30s
+    cap_drop:
+      - ALL
+    cap_add:
+      - SETUID
+      - SETGID
+    security_opt:
+      - seccomp:./browser/seccomp.json
+      - no-new-privileges:true
+    env_file:
+      - path: ./browser/.env
+        required: true
+    ports:
+      - "127.0.0.1:6080:6080"
+    expose:
+      - "9223"
+    volumes:
+      - browser-profile:/home/browser/chrome-profile
+    healthcheck:
+      test:
+        - CMD
+        - python3
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9223/json/version', timeout=2)"
+      interval: 3s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+
+  browser-runtime:
+    build:
+      context: ../backend/browser_runtime
+      dockerfile: Dockerfile
+    depends_on:
+      browser-desktop:
+        condition: service_healthy
+    restart: "no"
+
+volumes:
+  browser-profile:

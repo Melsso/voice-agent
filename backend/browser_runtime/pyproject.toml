@@ -1,0 +1,22 @@
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "browser-runtime"
+version = "0.1.0"
+description = "Browser automation runtime using Playwright and CDP"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "playwright>=1.50.0",
+]
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "ruff>=0.17.6",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/browser_runtime"]
