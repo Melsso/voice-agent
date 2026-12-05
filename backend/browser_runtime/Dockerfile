@@ -14,4 +14,6 @@ COPY src ./src
 
 RUN uv sync --frozen --no-dev
 
+EXPOSE 8100
+
 CMD ["uv", "run", "--no-sync", "python", "-m", "browser_runtime.main"]

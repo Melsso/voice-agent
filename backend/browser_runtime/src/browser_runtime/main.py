@@ -1,49 +1,31 @@
 import asyncio
 import logging
 
-from browser_runtime.connection import BrowserConnection
+from browser_runtime.server import mcp, runtime
 
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
 )
-
 logger = logging.getLogger(__name__)
 
 
-async def main() -> None:
-    connection = BrowserConnection()
+async def serve() -> None:
+    try:
+        async with runtime.lock:
+            await runtime.ensure()
+    except Exception:
+        logger.warning("Browser not reachable yet, will connect on demand", exc_info=True)
 
     try:
-        browser = await connection.connect()
-
-        if not browser.contexts:
-            raise RuntimeError("Connected Chromium has no browser context")
-
-        context = browser.contexts[0]
-        pages = context.pages
-
-        if not pages:
-            raise RuntimeError("Connected Chromium has no existing pages")
-
-        page = pages[0]
-
-        logger.info("Attached to existing tab: %s", page.url)
-
-        await page.goto(
-            "https://www.google.com",
-            wait_until="domcontentloaded",
-        )
-
-        logger.info("Navigation completed: %s", page.url)
-
-    except Exception:
-        logger.exception("Browser runtime smoke test failed")
-        raise
-
+        await mcp.run_streamable_http_async()
     finally:
-        await connection.disconnect()
+        await runtime.close()
+
+
+def main() -> None:
+    asyncio.run(serve())
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    main()
