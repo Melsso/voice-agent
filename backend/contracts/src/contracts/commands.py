@@ -1,0 +1,22 @@
+import uuid
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, Field, TypeAdapter
+
+from contracts.keys import DEFAULT_SESSION_ID
+
+
+class StartRun(BaseModel):
+    type: Literal["start_run"] = "start_run"
+    session_id: str = DEFAULT_SESSION_ID
+    run_id: str = Field(default_factory=lambda: uuid.uuid4().hex)
+    text: str
+
+
+class CancelRun(BaseModel):
+    type: Literal["cancel_run"] = "cancel_run"
+    session_id: str = DEFAULT_SESSION_ID
+
+
+Command = Annotated[StartRun | CancelRun, Field(discriminator="type")]
+command_adapter: TypeAdapter[Command] = TypeAdapter(Command)
