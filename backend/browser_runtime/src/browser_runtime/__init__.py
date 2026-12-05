@@ -1,2 +1,1 @@
-def main() -> None:
-    print("Hello from browser-runtime!")
+"""Browser automation runtime using Playwright over CDP."""

@@ -18,9 +18,8 @@ services:
     env_file:
       - path: ./browser/.env
         required: true
-    ports:
-      - "127.0.0.1:6080:6080"
     expose:
+      - "6080"
       - "9223"
     volumes:
       - browser-profile:/home/browser/chrome-profile
@@ -46,7 +45,7 @@ services:
 
   api:
     env_file:
-      - path: ./browser/.env
+      - path: ../backend/api/.env
         required: true
     build:
       context: ../backend/api
@@ -71,6 +70,18 @@ services:
       timeout: 3s
       retries: 5
       start_period: 10s
+
+  frontend:
+    build:
+      context: ../ui
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    init: true
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:5173:80"
 
 volumes:
   browser-profile:
