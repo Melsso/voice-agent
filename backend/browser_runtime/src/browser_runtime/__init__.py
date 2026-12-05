@@ -1,1 +1,1 @@
-"""Browser automation runtime using Playwright over CDP."""
+"""Browser automation runtime exposed as an MCP server."""
