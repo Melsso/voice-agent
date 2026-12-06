@@ -1,8 +1,29 @@
+export type RunState = 'idle' | 'listening' | 'thinking' | 'acting' | 'speaking'
+
+export type ConnectionStatus = 'connecting' | 'connected' | 'disconnected'
+
+export type ChatMessage =
+  | { id: string; kind: 'user'; text: string }
+  | { id: string; kind: 'assistant'; text: string; runId: string | null }
+  | {
+      id: string
+      kind: 'tool'
+      callId: string
+      name: string
+      args: string
+      result?: string
+      isError?: boolean
+    }
+  | { id: string; kind: 'system'; text: string }
+
 export type ChatBoxProps = {
-  messages: string[]
+  messages: ChatMessage[]
 }
 
 export type ChatInputProps = {
   onSend: (message: string) => void
   onPause?: () => void
+  onTalkStart?: () => void
+  onTalkEnd?: () => void
+  talking?: boolean
 }
