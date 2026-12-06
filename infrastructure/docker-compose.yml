@@ -57,6 +57,9 @@ services:
         condition: service_healthy
     expose:
       - "8100"
+    # For testing with the MCP Inspector, publish the port temporarily:
+    # ports:
+    #   - "127.0.0.1:8100:8100"
     healthcheck:
       test:
         - CMD
@@ -78,7 +81,8 @@ services:
       - path: ../backend/orchestrator/.env
         required: true
     environment:
-      ORCH_REDIS_URL: redis://redis:6379/0
+      # socket_timeout must stay above the 5 s BLOCK used by the stream reads.
+      ORCH_REDIS_URL: redis://redis:6379/0?socket_timeout=30
       ORCH_MCP_URL: http://browser-runtime:8100/mcp
     depends_on:
       redis:
@@ -86,21 +90,54 @@ services:
       browser-runtime:
         condition: service_healthy
 
+  voice:
+    build:
+      context: ../backend
+      dockerfile: voice/Dockerfile
+    restart: unless-stopped
+    init: true
+    environment:
+      VOICE_REDIS_URL: redis://redis:6379/0?socket_timeout=30
+      # Speech-only testing: transcripts show up in the chat but no run is
+      # started. Set to "true" once the orchestrator has an API key.
+      VOICE_SUBMIT_TRANSCRIPTS: "false"
+    volumes:
+      - voice-models:/models
+    depends_on:
+      redis:
+        condition: service_healthy
+    expose:
+      - "8200"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8200/health', timeout=2)"
+      interval: 5s
+      timeout: 3s
+      retries: 120
+      start_period: 10s
+
   api:
     env_file:
       - path: ../backend/api/.env
         required: true
     build:
-      context: ../backend/api
-      dockerfile: Dockerfile
+      context: ../backend
+      dockerfile: api/Dockerfile
     restart: unless-stopped
     depends_on:
       browser:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     environment:
       API_HOST: 0.0.0.0
       API_PORT: 8000
       API_BROWSER_HTTP_URL: http://browser:6080
+      API_REDIS_URL: redis://redis:6379/0?socket_timeout=30
+      API_VOICE_WS_URL: ws://voice:8200/ws
     ports:
       - "127.0.0.1:8000:8000"
     healthcheck:
@@ -128,3 +165,4 @@ services:
 
 volumes:
   browser-profile:
+  voice-models:

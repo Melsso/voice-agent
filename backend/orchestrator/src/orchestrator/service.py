@@ -13,6 +13,7 @@ from contracts import (
 )
 from pydantic import ValidationError
 from redis.asyncio import Redis
+from redis.exceptions import RedisError
 
 from orchestrator.executor import Executor
 from orchestrator.llm.base import Message
@@ -40,14 +41,23 @@ class OrchestratorService:
         logger.info("Listening for commands")
 
         while True:
-            response = cast(
-                StreamResponse,
-                await self._redis.xread({COMMANDS_STREAM: last_id}, count=10, block=5000)
-            )
+            try:
+                response = cast(
+                    StreamResponse,
+                    await self._redis.xread({COMMANDS_STREAM: last_id}, count=10, block=5000)
+                )
+            except RedisError:
+                logger.warning("Command stream read failed, retrying", exc_info=True)
+                await asyncio.sleep(1)
+                continue
+
             for _stream, entries in response or []:
                 for entry_id, fields in entries:
                     last_id = entry_id
-                    await self._dispatch(fields)
+                    try:
+                        await self._dispatch(fields)
+                    except Exception:
+                        logger.exception("Failed to handle command %s", entry_id)
 
     async def shutdown(self) -> None:
         tasks = [t for t in self._runs.values() if not t.done()]

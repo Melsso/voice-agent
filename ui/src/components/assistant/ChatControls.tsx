@@ -1,8 +1,7 @@
-
 import { useState } from 'react'
 import type { ChatInputProps } from '../../types/assistant'
 
-function ChatInput({ onSend, onPause }: ChatInputProps) {
+function ChatInput({ onSend, onPause, onTalkStart, onTalkEnd, talking = false }: ChatInputProps) {
   const [message, setMessage] = useState('')
 
   function handleSubmit() {
@@ -30,12 +29,20 @@ function ChatInput({ onSend, onPause }: ChatInputProps) {
           rows={1}
           className="flex-1 min-w-0 h-11 resize-none overflow-y-auto bg-gray-800 rounded-xl outline-none text-sm leading-normal px-3 py-3 placeholder:text-gray-500 focus:ring-1 focus:ring-blue-500"
         />
-  
+
         <button
           type="button"
-          disabled
-          title="Voice input coming soon"
-          className={`${buttonClass} bg-gray-800 text-gray-400 hover:text-white disabled:opacity-40`}
+          onPointerDown={(e) => {
+            e.currentTarget.setPointerCapture(e.pointerId)
+            onTalkStart?.()
+          }}
+          onPointerUp={() => onTalkEnd?.()}
+          onPointerCancel={() => onTalkEnd?.()}
+          onContextMenu={(e) => e.preventDefault()}
+          title="Hold to talk"
+          className={`${buttonClass} select-none touch-none ${
+            talking ? 'bg-red-600 text-white' : 'bg-gray-800 text-gray-400 hover:text-white'
+          }`}
         >
           🎙
         </button>
@@ -43,7 +50,7 @@ function ChatInput({ onSend, onPause }: ChatInputProps) {
         <button
           type="button"
           onClick={onPause}
-          title="Pause agent"
+          title="Stop the agent and silence playback"
           className={`${buttonClass} bg-gray-800 text-gray-400 hover:text-white`}
         >
           ⏸
