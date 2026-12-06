@@ -1,13 +1,13 @@
 FROM ghcr.io/astral-sh/uv:python3.11-bookworm-slim
 
-WORKDIR /app
-
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
-COPY pyproject.toml uv.lock README.md ./
-COPY src ./src
+COPY contracts /app/contracts
+COPY api/pyproject.toml api/uv.lock api/README.md /app/api/
+COPY api/src /app/api/src
 
+WORKDIR /app/api
 RUN uv sync --frozen --no-dev
 
 EXPOSE 8000

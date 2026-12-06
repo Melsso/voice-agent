@@ -18,6 +18,10 @@ The default address is http://localhost:8000.
 
 - GET /health
 - GET /health/live
+- WS /ws - the browser's single connection. Down: orchestrator events (from
+  Redis), voice messages and TTS audio. Up: `start_run`, `cancel_run`, voice
+  control messages (`ptt_start`, `ptt_end`, `playback_stop`, `speak`) and
+  microphone audio as binary PCM16 frames.
 - /browser/{path} - HTTP proxy to the browser's noVNC service
 - WS /browser/websockify - VNC WebSocket. The API authenticates to the VNC
   server itself, so the frontend never sees the VNC password.
@@ -32,3 +36,6 @@ Settings can be provided through environment variables prefixed with `API_`.
 - `API_PORT`
 - `API_BROWSER_HTTP_URL`
 - `API_PROXY_TIMEOUT`
+- `API_REDIS_URL`
+- `API_VOICE_WS_URL`
+- `API_SESSION_ID`

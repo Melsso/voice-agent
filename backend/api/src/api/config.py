@@ -15,5 +15,9 @@ class Settings(BaseSettings):
     proxy_timeout: float = 30.0
     vnc_password: SecretStr = Field(validation_alias="API_VNC_PASSWORD")
 
+    redis_url: str = "redis://redis:6379/0"
+    voice_ws_url: str = "ws://voice:8200/ws"
+    session_id: str = "default"
+
 
 settings = Settings()
