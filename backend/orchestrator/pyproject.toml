@@ -1,0 +1,31 @@
+[build-system]
+requires = ["uv_build>=0.12.15,<0.13.0"]
+build-backend = "uv_build"
+
+[project]
+name = "orchestrator"
+version = "0.1.0"
+description = "Agent loop that drives the browser runtime through MCP tools"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "anthropic>=0.40.0",
+    "contracts",
+    "mcp>=1.10.0,<2.0.0",
+    "pydantic-settings>=2.0.0",
+    "redis>=5.0.1",
+]
+
+[project.scripts]
+orchestrator = "orchestrator.main:main"
+
+[tool.uv.sources]
+contracts = { path = "../contracts" }
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "ruff>=0.17.6",
+]
+
+[tool.mypy]
+plugins = ["pydantic.mypy"]

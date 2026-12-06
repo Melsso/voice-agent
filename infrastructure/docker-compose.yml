@@ -34,14 +34,57 @@ services:
       retries: 20
       start_period: 5s
 
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    expose:
+      - "6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
   browser-runtime:
     build:
       context: ../backend/browser_runtime
       dockerfile: Dockerfile
+    restart: unless-stopped
+    init: true
     depends_on:
       browser:
         condition: service_healthy
-    restart: "no"
+    expose:
+      - "8100"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import socket; socket.create_connection(('127.0.0.1', 8100), 2).close()"
+      interval: 3s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+
+  orchestrator:
+    build:
+      context: ../backend
+      dockerfile: orchestrator/Dockerfile
+    restart: unless-stopped
+    init: true
+    env_file:
+      - path: ../backend/orchestrator/.env
+        required: true
+    environment:
+      ORCH_REDIS_URL: redis://redis:6379/0
+      ORCH_MCP_URL: http://browser-runtime:8100/mcp
+    depends_on:
+      redis:
+        condition: service_healthy
+      browser-runtime:
+        condition: service_healthy
 
   api:
     env_file:
