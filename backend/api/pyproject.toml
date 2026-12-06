@@ -1,4 +1,3 @@
-
 [build-system]
 requires = ["uv_build>=0.12.15,<0.13.0"]
 build-backend = "uv_build"
@@ -10,17 +9,22 @@ description = "API gateway for the browser agent"
 readme = "README.md"
 requires-python = ">=3.11,<3.12"
 dependencies = [
+    "contracts",
     "fastapi>=0.115.0",
     "httpx>=0.28.0",
     "opentelemetry-api<1.46",
     "pycryptodome>=4.7.0",
     "pydantic-settings>=2.0.0",
+    "redis>=5.0.1",
     "uvicorn[standard]>=0.30.0",
     "websockets>=14.0",
 ]
 
 [project.scripts]
 api = "api.main:main"
+
+[tool.uv.sources]
+contracts = { path = "../contracts" }
 
 [dependency-groups]
 dev = [

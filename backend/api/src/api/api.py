@@ -1,10 +1,11 @@
-
 import asyncio
 from collections.abc import AsyncIterator, Mapping
+from contextlib import asynccontextmanager
 from urllib.parse import urlsplit, urlunsplit
 
 import httpx
 from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
+from redis.asyncio import Redis
 from starlette.responses import StreamingResponse
 from starlette.websockets import WebSocketState
 from websockets.asyncio.client import connect
@@ -12,8 +13,19 @@ from websockets.exceptions import WebSocketException
 
 from api.config import settings
 from api.vnc_gateway import proxy_vnc_websocket
+from api.ws_gateway import ClientSession
 
-app = FastAPI(title="Browser Agent API")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    app.state.redis = Redis.from_url(settings.redis_url, decode_responses=True)
+    try:
+        yield
+    finally:
+        await app.state.redis.aclose()
+
+
+app = FastAPI(title="Browser Agent API", lifespan=lifespan)
 
 HOP_BY_HOP_HEADERS = {
     "connection",
@@ -38,6 +50,11 @@ async def health() -> dict[str, str]:
 @app.get("/health/live")
 async def liveness() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.websocket("/ws")
+async def client_websocket(websocket: WebSocket) -> None:
+    await ClientSession(websocket, websocket.app.state.redis).run()
 
 
 def get_connection_tokens(headers: Mapping[str, str]) -> set[str]:
