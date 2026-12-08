@@ -18,8 +18,9 @@ The default address is http://localhost:8000.
 
 - GET /health
 - GET /health/live
-- WS /ws - the browser's single connection. Down: orchestrator events (from
-  Redis), voice messages and TTS audio. Up: `start_run`, `cancel_run`, voice
+- WS /ws - the browser's single connection. Down: the most recent orchestrator
+  events (replayed on connect), then live events from Redis, voice messages and
+  TTS audio. Up: `start_run`, `cancel_run`, `pause_run`, `resume_run`, voice
   control messages (`ptt_start`, `ptt_end`, `playback_stop`, `speak`) and
   microphone audio as binary PCM16 frames.
 - /browser/{path} - HTTP proxy to the browser's noVNC service
@@ -39,3 +40,4 @@ Settings can be provided through environment variables prefixed with `API_`.
 - `API_REDIS_URL`
 - `API_VOICE_WS_URL`
 - `API_SESSION_ID`
+- `API_REPLAY_COUNT`: events replayed to a newly connected browser (default 300)

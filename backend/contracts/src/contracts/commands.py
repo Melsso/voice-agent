@@ -18,5 +18,17 @@ class CancelRun(BaseModel):
     session_id: str = DEFAULT_SESSION_ID
 
 
-Command = Annotated[StartRun | CancelRun, Field(discriminator="type")]
+class PauseRun(BaseModel):
+    type: Literal["pause_run"] = "pause_run"
+    session_id: str = DEFAULT_SESSION_ID
+
+
+class ResumeRun(BaseModel):
+    type: Literal["resume_run"] = "resume_run"
+    session_id: str = DEFAULT_SESSION_ID
+
+
+Command = Annotated[
+    StartRun | CancelRun | PauseRun | ResumeRun, Field(discriminator="type")
+]
 command_adapter: TypeAdapter[Command] = TypeAdapter(Command)

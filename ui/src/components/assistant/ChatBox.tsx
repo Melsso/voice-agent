@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 
+import { SHOW_TOOL_CALLS } from "../../config";
 import type { ChatBoxProps } from "../../types/assistant";
 
 function clip(text: string, max: number): string {
@@ -44,7 +45,14 @@ export default function ChatBox({ messages }: ChatBoxProps) {
                                 </div>
                             </div>
                         );
+                    case "narration":
+                        return (
+                            <div key={msg.id} className="text-sm italic text-gray-400 px-1">
+                                {msg.text}
+                            </div>
+                        );
                     case "tool":
+                        if (!SHOW_TOOL_CALLS) return null;
                         return (
                             <div key={msg.id} className="rounded-lg border border-gray-800 px-3 py-2 text-xs font-mono text-gray-400">
                                 <div>🔧 {msg.name}({clip(msg.args, 120)})</div>

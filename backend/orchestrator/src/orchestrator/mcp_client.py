@@ -3,6 +3,7 @@ import logging
 
 from mcp import ClientSession
 from mcp.client.streamable_http import streamablehttp_client as _connect_http
+from mcp.shared.session import ProgressFnT
 from mcp.types import CallToolResult, TextContent
 
 from orchestrator.llm.base import ToolSpec
@@ -13,9 +14,8 @@ CONNECT_TIMEOUT_SECONDS = 15.0
 
 
 class ToolClient:
-    def __init__(self, url: str, call_timeout: float) -> None:
+    def __init__(self, url: str) -> None:
         self._url = url
-        self._call_timeout = call_timeout
         self._session: ClientSession | None = None
         self._owner: asyncio.Task[None] | None = None
         self._stop = asyncio.Event()
@@ -108,11 +108,16 @@ class ToolClient:
             for t in result.tools
         ]
 
-    async def call(self, name: str, arguments: dict) -> tuple[str, bool]:
+    async def call(
+        self,
+        name: str,
+        arguments: dict,
+        on_progress: ProgressFnT | None = None,
+    ) -> tuple[str, bool]:
         session = await self._ensure()
         try:
-            result = await asyncio.wait_for(
-                session.call_tool(name, arguments), timeout=self._call_timeout
+            result = await session.call_tool(
+                name, arguments, progress_callback=on_progress
             )
         except Exception:
             await self._drop()

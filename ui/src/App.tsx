@@ -9,6 +9,7 @@ const RUN_LABELS: Record<RunState, string> = {
   thinking: "Thinking…",
   acting: "Working…",
   speaking: "Speaking…",
+  paused: "Paused",
 };
 
 function statusLabel(
@@ -53,10 +54,14 @@ function App() {
 
         <ChatInput
           onSend={assistant.sendText}
-          onPause={assistant.cancel}
+          onPause={assistant.pause}
+          onResume={assistant.resume}
+          onStop={assistant.stop}
           onTalkStart={assistant.startTalking}
           onTalkEnd={assistant.stopTalking}
           talking={assistant.talking}
+          paused={assistant.runState === "paused"}
+          active={assistant.runState !== "idle"}
         />
       </div>
     </div>

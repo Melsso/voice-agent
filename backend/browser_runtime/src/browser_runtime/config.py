@@ -17,3 +17,6 @@ class Settings(BaseSettings):
 
     navigation_timeout_ms: int = 30_000
     snapshot_max_chars: int = 20_000
+
+    narration_ack_timeout_seconds: float = 45.0
+    wait_max_seconds: float = 60.0

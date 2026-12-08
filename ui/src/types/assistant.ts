@@ -1,10 +1,11 @@
-export type RunState = 'idle' | 'listening' | 'thinking' | 'acting' | 'speaking'
+export type RunState = 'idle' | 'listening' | 'thinking' | 'acting' | 'speaking' | 'paused'
 
 export type ConnectionStatus = 'connecting' | 'connected' | 'disconnected'
 
 export type ChatMessage =
   | { id: string; kind: 'user'; text: string }
   | { id: string; kind: 'assistant'; text: string; runId: string | null }
+  | { id: string; kind: 'narration'; text: string }
   | {
       id: string
       kind: 'tool'
@@ -23,7 +24,11 @@ export type ChatBoxProps = {
 export type ChatInputProps = {
   onSend: (message: string) => void
   onPause?: () => void
+  onResume?: () => void
+  onStop?: () => void
   onTalkStart?: () => void
   onTalkEnd?: () => void
   talking?: boolean
+  paused?: boolean
+  active?: boolean
 }

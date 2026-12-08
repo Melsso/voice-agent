@@ -23,3 +23,8 @@ class Settings(BaseSettings):
     tool_timeout_seconds: float = 120.0
     # How long an in-flight tool may keep running after a cancel.
     tool_grace_seconds: float = 30.0
+
+    speech_pacing: bool = True
+    speech_wait_seconds: float = 30.0
+
+    history_max_messages: int = 60

@@ -1,18 +1,28 @@
 import asyncio
 import contextlib
 import logging
+import time
+from collections.abc import Coroutine
+from dataclasses import dataclass
+from typing import Any
 
 from contracts import (
     COMMANDS_STREAM,
     INPUT_SAMPLE_RATE,
     PAYLOAD_FIELD,
+    BarrierReached,
+    Narration,
     PlaybackStop,
     PttEnd,
     PttStart,
     RunFinished,
+    RunStarted,
+    RunState,
     RunStatus,
     Speak,
+    SpeechBarrier,
     StartRun,
+    StateChanged,
     TextDelta,
     Transcript,
     TtsFormat,
@@ -20,7 +30,11 @@ from contracts import (
     VoiceError,
     event_adapter,
     events_stream,
+    range_entries,
+    read_entries,
+    speech_stream,
     voice_control_adapter,
+    voice_presence_key,
 )
 from fastapi import WebSocket, WebSocketDisconnect
 from pydantic import BaseModel, ValidationError
@@ -34,6 +48,15 @@ from voice.speech.base import SpeechToText, TextToSpeech
 logger = logging.getLogger(__name__)
 
 BYTES_PER_SECOND = INPUT_SAMPLE_RATE * 2  # mono PCM16
+PRESENCE_TTL_SECONDS = 10
+PRESENCE_INTERVAL_SECONDS = 3
+
+
+@dataclass(frozen=True)
+class SpeechItem:
+    epoch: int
+    text: str | None = None
+    token: str | None = None
 
 
 class VoiceSession:
@@ -60,10 +83,11 @@ class VoiceSession:
         self._audio: bytearray | None = None
 
         self._epoch = 0
-        self._speech: asyncio.Queue[tuple[int, str]] = asyncio.Queue()
+        self._speech: asyncio.Queue[SpeechItem] = asyncio.Queue()
         self._chunker = SentenceChunker()
         self._run_id: str | None = None
         self._muted_run: str | None = None
+        self._playback_end = 0.0
 
     async def run(self) -> None:
         await self._ws.accept()
@@ -72,6 +96,7 @@ class VoiceSession:
         workers = [
             asyncio.create_task(self._speech_worker()),
             asyncio.create_task(self._consume_events()),
+            asyncio.create_task(self._presence()),
         ]
         try:
             await self._receive_loop()
@@ -80,6 +105,17 @@ class VoiceSession:
             for task in everything:
                 task.cancel()
             await asyncio.gather(*everything, return_exceptions=True)
+            with contextlib.suppress(RedisError):
+                await self._redis.delete(voice_presence_key(self._session_id))
+
+    async def _presence(self) -> None:
+        key = voice_presence_key(self._session_id)
+        while True:
+            try:
+                await self._redis.set(key, "1", ex=PRESENCE_TTL_SECONDS)
+            except RedisError:
+                logger.warning("Could not refresh voice presence")
+            await asyncio.sleep(PRESENCE_INTERVAL_SECONDS)
 
     async def _receive_loop(self) -> None:
         while True:
@@ -107,16 +143,16 @@ class VoiceSession:
 
         match control:
             case PttStart():
-                self._stop_speech()
+                await self._stop_speech()
                 self._audio = bytearray()
             case PttEnd():
                 await self._finish_ptt()
             case PlaybackStop():
-                self._stop_speech()
+                await self._stop_speech()
             case Speak(text=text):
-                self._stop_speech()
+                await self._stop_speech()
                 for sentence in split_sentences(text):
-                    self._enqueue(sentence)
+                    self._enqueue_text(sentence)
 
     async def _finish_ptt(self) -> None:
         audio, self._audio = self._audio, None
@@ -139,26 +175,29 @@ class VoiceSession:
             await self._send_model(Transcript(text=""))
             return
 
-        await self._send_model(Transcript(text=text))
-
+        submitted = False
         if text and self._settings.submit_transcripts:
             command = StartRun(session_id=self._session_id, text=text)
             try:
                 await self._redis.xadd(
                     COMMANDS_STREAM, {PAYLOAD_FIELD: command.model_dump_json()}
                 )
+                submitted = True
             except RedisError:
                 logger.exception("Failed to submit transcript")
                 await self._send_model(VoiceError(message="Could not reach the message bus"))
 
+        await self._send_model(Transcript(text=text, submitted=submitted))
+
     async def _latest_id(self, stream: str) -> str:
         while True:
             try:
-                entries = await self._redis.xrevrange(stream, count=1)
-                return entries[0][0] if entries else "0-0"
+                entries = range_entries(await self._redis.xrevrange(stream, count=1))
             except RedisError:
                 logger.warning("Redis not ready, retrying")
                 await asyncio.sleep(1)
+                continue
+            return entries[0][0] if entries else "0-0"
 
     async def _consume_events(self) -> None:
         stream = events_stream(self._session_id)
@@ -172,10 +211,9 @@ class VoiceSession:
                 await asyncio.sleep(1)
                 continue
 
-            for _stream, entries in response or []:
-                for entry_id, fields in entries:
-                    last_id = entry_id
-                    await self._on_event(fields)
+            for entry_id, fields in read_entries(response):
+                last_id = entry_id
+                await self._on_event(fields)
 
     async def _on_event(self, fields: dict[str, str]) -> None:
         try:
@@ -183,53 +221,117 @@ class VoiceSession:
         except (KeyError, ValidationError):
             return
 
+        if (
+            isinstance(event, (RunStarted, TextDelta, Narration, SpeechBarrier))
+            and event.run_id
+            and event.run_id != self._run_id
+        ):
+            self._run_id = event.run_id
+            self._chunker = SentenceChunker()
+
+        muted = event.run_id is not None and event.run_id == self._muted_run
+
         if isinstance(event, TextDelta):
-            if event.run_id != self._run_id:
-                self._run_id = event.run_id
-                self._chunker = SentenceChunker()
-            if event.run_id == self._muted_run:
+            if muted:
                 return
             for sentence in self._chunker.feed(event.text):
-                self._enqueue(sentence)
+                self._enqueue_text(sentence)
+
+        elif isinstance(event, Narration):
+            if not muted:
+                self._enqueue_text(event.text)
+
+        elif isinstance(event, SpeechBarrier):
+            if muted:
+                await self._release(event.token)
+                return
+            tail = self._chunker.flush()
+            if tail:
+                self._enqueue_text(tail)
+            self._speech.put_nowait(SpeechItem(self._epoch, token=event.token))
+
+        elif isinstance(event, StateChanged) and event.state == RunState.PAUSED:
+            self._chunker = SentenceChunker()
+            await self._stop_speech(mute=False)
 
         elif isinstance(event, RunFinished) and event.run_id == self._run_id:
             if event.status == RunStatus.CANCELLED:
-                self._stop_speech()
-                await self._send_model(TtsStop())
-            elif event.run_id != self._muted_run:
+                await self._stop_speech()
+            elif not muted:
                 tail = self._chunker.flush()
                 if tail:
-                    self._enqueue(tail)
+                    self._enqueue_text(tail)
             self._chunker = SentenceChunker()
 
-    def _enqueue(self, sentence: str) -> None:
-        self._speech.put_nowait((self._epoch, sentence))
+    def _enqueue_text(self, text: str) -> None:
+        self._speech.put_nowait(SpeechItem(self._epoch, text=text))
 
-    def _stop_speech(self) -> None:
+    async def _stop_speech(self, *, mute: bool = True) -> None:
         self._epoch += 1
-        self._muted_run = self._run_id
+        self._playback_end = 0.0
+        if mute:
+            self._muted_run = self._run_id
+
+        pending: list[str] = []
         while not self._speech.empty():
-            self._speech.get_nowait()
+            item = self._speech.get_nowait()
+            if item.token:
+                pending.append(item.token)
+        for token in pending:
+            await self._release(token)
+
+        await self._send_model(TtsStop())
+
+    async def _release(self, token: str) -> None:
+        reply = BarrierReached(token=token)
+        try:
+            await self._redis.xadd(
+                speech_stream(self._session_id),
+                {PAYLOAD_FIELD: reply.model_dump_json()},
+                maxlen=1000,
+                approximate=True,
+            )
+        except RedisError:
+            logger.exception("Could not publish barrier reply")
+
+    async def _wait_playback(self, epoch: int) -> None:
+        while epoch == self._epoch:
+            remaining = self._playback_end - time.monotonic()
+            if remaining <= 0:
+                return
+            await asyncio.sleep(min(remaining, 0.1))
 
     async def _speech_worker(self) -> None:
         while True:
-            epoch, text = await self._speech.get()
-            if epoch != self._epoch:
+            item = await self._speech.get()
+
+            if item.epoch != self._epoch:
+                if item.token:
+                    await self._release(item.token)
                 continue
+
+            if item.token:
+                await self._wait_playback(item.epoch)
+                await self._release(item.token)
+                continue
+
+            if not item.text:
+                continue
+
             try:
-                async with contextlib.aclosing(self._tts.synthesize(text)) as chunks:
+                async with contextlib.aclosing(self._tts.synthesize(item.text)) as chunks:
                     async for chunk in chunks:
-                        if epoch != self._epoch:
+                        if item.epoch != self._epoch:
                             break
-                        await self._send_bytes(chunk)
+                        await self._send_audio(chunk)
             except asyncio.CancelledError:
                 raise
             except Exception:
                 logger.exception("Speech synthesis failed")
                 await self._send_model(VoiceError(message="Speech synthesis failed"))
 
-    def _spawn(self, coro: "asyncio.Future[None] | object") -> None:
-        task = asyncio.ensure_future(coro)  # type: ignore[arg-type]
+    def _spawn(self, coro: Coroutine[Any, Any, None]) -> None:
+        task = asyncio.create_task(coro)
         self._tasks.add(task)
         task.add_done_callback(self._tasks.discard)
 
@@ -238,7 +340,11 @@ class VoiceSession:
             with contextlib.suppress(WebSocketDisconnect, RuntimeError, OSError):
                 await self._ws.send_text(model.model_dump_json())
 
-    async def _send_bytes(self, data: bytes) -> None:
+    async def _send_audio(self, chunk: bytes) -> None:
         async with self._send_lock:
             with contextlib.suppress(WebSocketDisconnect, RuntimeError, OSError):
-                await self._ws.send_bytes(data)
+                await self._ws.send_bytes(chunk)
+        now = time.monotonic()
+        self._playback_end = max(now, self._playback_end) + len(chunk) / (
+            2 * self._tts.sample_rate
+        )

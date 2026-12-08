@@ -1,7 +1,17 @@
 import { useState } from 'react'
 import type { ChatInputProps } from '../../types/assistant'
 
-function ChatInput({ onSend, onPause, onTalkStart, onTalkEnd, talking = false }: ChatInputProps) {
+function ChatInput({
+  onSend,
+  onPause,
+  onResume,
+  onStop,
+  onTalkStart,
+  onTalkEnd,
+  talking = false,
+  paused = false,
+  active = false,
+}: ChatInputProps) {
   const [message, setMessage] = useState('')
 
   function handleSubmit() {
@@ -12,6 +22,7 @@ function ChatInput({ onSend, onPause, onTalkStart, onTalkEnd, talking = false }:
   }
 
   const buttonClass = "w-11 h-11 shrink-0 flex items-center justify-center rounded-xl text-xl transition-colors";
+  const quietButton = "bg-gray-800 text-gray-400 hover:text-white disabled:opacity-40 disabled:hover:text-gray-400";
 
   return (
     <div className="shrink-0 p-4 border-t border-gray-800">
@@ -49,11 +60,21 @@ function ChatInput({ onSend, onPause, onTalkStart, onTalkEnd, talking = false }:
 
         <button
           type="button"
-          onClick={onPause}
-          title="Stop the agent and silence playback"
-          className={`${buttonClass} bg-gray-800 text-gray-400 hover:text-white`}
+          onClick={paused ? onResume : onPause}
+          disabled={!active}
+          title={paused ? 'Resume the run' : 'Pause the run'}
+          className={`${buttonClass} ${quietButton}`}
         >
-          ⏸
+          {paused ? '▶' : '⏸'}
+        </button>
+
+        <button
+          type="button"
+          onClick={onStop}
+          title="Stop: ends the run and silences playback"
+          className={`${buttonClass} ${quietButton}`}
+        >
+          ■
         </button>
 
         <button

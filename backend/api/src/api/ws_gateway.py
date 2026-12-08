@@ -2,15 +2,18 @@ import asyncio
 import contextlib
 import json
 import logging
-from typing import TypeAlias, cast
 
 from contracts import (
     COMMANDS_STREAM,
     PAYLOAD_FIELD,
     CancelRun,
     Command,
+    PauseRun,
+    ResumeRun,
     StartRun,
     events_stream,
+    range_entries,
+    read_entries,
     voice_control_adapter,
 )
 from fastapi import WebSocket, WebSocketDisconnect
@@ -25,10 +28,6 @@ from api.config import settings
 logger = logging.getLogger(__name__)
 
 VOICE_MAX_SIZE = 8 * 1024 * 1024
-RedisValue: TypeAlias = str | bytes
-RedisFields: TypeAlias = dict[RedisValue, RedisValue]
-RedisEntry: TypeAlias = tuple[RedisValue, RedisFields]
-RedisStream: TypeAlias = tuple[RedisValue, list[RedisEntry]]
 
 
 class ClientSession:
@@ -88,6 +87,10 @@ class ClientSession:
                 )
         elif kind == "cancel_run":
             await self._push_command(CancelRun(session_id=self._session_id))
+        elif kind == "pause_run":
+            await self._push_command(PauseRun(session_id=self._session_id))
+        elif kind == "resume_run":
+            await self._push_command(ResumeRun(session_id=self._session_id))
         else:
             try:
                 control = voice_control_adapter.validate_python(data)
@@ -145,44 +148,40 @@ class ClientSession:
                     {"type": "voice_error", "message": "Voice connection lost"}
                 )
 
-    async def _latest_id(self, stream: str) -> str:
+    async def _replay(self, stream: str) -> str:
         while True:
             try:
-                entries = cast(
-                    list[RedisEntry],
-                    await self._redis.xrevrange(stream, count=1)
-                )
-                if not entries:
-                    return "0-0"
-                entry_id = entries[0][0]
-                return entry_id.decode() if isinstance(entry_id, bytes) else entry_id
+                reply = await self._redis.xrevrange(stream, count=settings.replay_count)
+                break
             except RedisError:
                 logger.warning("Redis not ready, retrying")
                 await asyncio.sleep(1)
 
+        entries = range_entries(reply)
+        entries.reverse()
+        for _entry_id, fields in entries:
+            payload = fields.get(PAYLOAD_FIELD)
+            if payload:
+                await self._send_text(payload)
+        return entries[-1][0] if entries else "0-0"
+
     async def _forward_events(self) -> None:
         stream = events_stream(self._session_id)
-        last_id = await self._latest_id(stream)
+        last_id = await self._replay(stream)
 
         while True:
             try:
-                response = cast(
-                    list[RedisStream] | None,
-                    await self._redis.xread({stream: last_id}, count=100, block=5000)
-                )
+                response = await self._redis.xread({stream: last_id}, count=100, block=5000)
             except RedisError:
                 logger.exception("Event stream read failed")
                 await asyncio.sleep(1)
                 continue
 
-            for _stream, entries in response or []:
-                for entry_id, fields in entries:
-                    last_id = entry_id.decode() if isinstance(entry_id, bytes) else entry_id
-                    payload = fields.get(PAYLOAD_FIELD)
-                    if isinstance(payload, bytes):
-                        payload = payload.decode()
-                    if payload:
-                        await self._send_text(payload)
+            for entry_id, fields in read_entries(response):
+                last_id = entry_id
+                payload = fields.get(PAYLOAD_FIELD)
+                if payload:
+                    await self._send_text(payload)
 
     async def _send_text(self, text: str) -> None:
         async with self._send_lock:

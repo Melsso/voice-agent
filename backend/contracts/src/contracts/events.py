@@ -11,6 +11,7 @@ class RunState(StrEnum):
     THINKING = "thinking"
     ACTING = "acting"
     SPEAKING = "speaking"
+    PAUSED = "paused"
 
 
 class RunStatus(StrEnum):
@@ -31,9 +32,24 @@ class StateChanged(EventBase):
     state: RunState
 
 
+class RunStarted(EventBase):
+    type: Literal["run_started"] = "run_started"
+    text: str
+
+
 class TextDelta(EventBase):
     type: Literal["text_delta"] = "text_delta"
     text: str
+
+
+class Narration(EventBase):
+    type: Literal["narration"] = "narration"
+    text: str
+
+
+class SpeechBarrier(EventBase):
+    type: Literal["speech_barrier"] = "speech_barrier"
+    token: str
 
 
 class ToolCalled(EventBase):
@@ -63,7 +79,15 @@ class ErrorEvent(EventBase):
 
 
 Event = Annotated[
-    StateChanged | TextDelta | ToolCalled | ToolResulted | RunFinished | ErrorEvent,
+    StateChanged
+    | RunStarted
+    | TextDelta
+    | Narration
+    | SpeechBarrier
+    | ToolCalled
+    | ToolResulted
+    | RunFinished
+    | ErrorEvent,
     Field(discriminator="type"),
 ]
 event_adapter: TypeAdapter[Event] = TypeAdapter(Event)
