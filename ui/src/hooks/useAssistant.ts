@@ -40,8 +40,15 @@ export function useAssistant() {
     const handle = (data: ServerMessage) => {
       switch (data.type) {
         case 'state_changed':
-          setRunState(data.state);
+          setRunState(data.state)
+          if (data.state === 'paused') playerRef.current?.stop();
+          break
+
+        case 'run_started': {
+          const id = nextId();
+          setMessages((prev) => [...prev, { id, kind: 'user', text: data.text }]);
           break;
+        }
 
         case 'text_delta': {
           const id = nextId();
@@ -52,6 +59,12 @@ export function useAssistant() {
             }
             return [...prev, { id, kind: 'assistant', text: data.text, runId: data.run_id }];
           });
+          break;
+        }
+
+        case 'narration': {
+          const id = nextId();
+          setMessages((prev) => [...prev, { id, kind: 'narration', text: data.text }]);
           break;
         }
 
@@ -92,7 +105,7 @@ export function useAssistant() {
 
         case 'transcript': {
           setTranscribing(false);
-          if (data.text) {
+          if (data.text && !data.submitted) {
             const id = nextId();
             setMessages((prev) => [...prev, { id, kind: 'user', text: data.text }]);
           }
@@ -114,6 +127,9 @@ export function useAssistant() {
           setTranscribing(false);
           addSystem(data.message);
           break;
+
+        case 'speech_barrier':
+          break;
       }
     }
 
@@ -124,6 +140,8 @@ export function useAssistant() {
 
       current.onopen = () => {
         socketRef.current = current;
+        setMessages([]);
+        setRunState('idle');
         setStatus('connected');
       }
 
@@ -140,7 +158,7 @@ export function useAssistant() {
       }
 
       current.onclose = () => {
-        if (socketRef.current === current) socketRef.current = null;
+        if (socketRef.current === current) socketRef.current = null
         setStatus('disconnected');
         setRunState('idle');
         setTranscribing(false);
@@ -176,21 +194,32 @@ export function useAssistant() {
       playerRef.current?.unlock();
 
       const say = text.match(/^\/say\s+([\s\S]+)/);
-      const sent = say
-        ? sendJson({ type: 'speak', text: say[1] })
-        : sendJson({ type: 'start_run', text });
-
-      if (!sent) {
-        addSystem('Not connected to the server.');
+      if (say) {
+        if (!sendJson({ type: 'speak', text: say[1] })) {
+          addSystem('Not connected to the server.');
+          return;
+        }
+        const id = nextId();
+        setMessages((prev) => [...prev, { id, kind: 'user', text }]);
         return;
       }
-      const id = nextId()
-      setMessages((prev) => [...prev, { id, kind: 'user', text }]);
+
+      if (!sendJson({ type: 'start_run', text })) addSystem('Not connected to the server.');
     },
     [addSystem, sendJson],
-  );
+  )
 
-  const cancel = useCallback(() => {
+  const pause = useCallback(() => {
+    playerRef.current?.stop();
+    sendJson({ type: 'pause_run' });
+  }, [sendJson]);
+
+  const resume = useCallback(() => {
+    playerRef.current?.unlock();
+    sendJson({ type: 'resume_run' });
+  }, [sendJson]);
+
+  const stop = useCallback(() => {
     playerRef.current?.stop();
     sendJson({ type: 'playback_stop' });
     sendJson({ type: 'cancel_run' });
@@ -238,7 +267,7 @@ export function useAssistant() {
     }
     startingRef.current = false;
 
-    if (!holdingRef.current) await finishTalking()
+    if (!holdingRef.current) await finishTalking();
   }, [addSystem, finishTalking, sendJson]);
 
   const stopTalking = useCallback(async () => {
@@ -255,7 +284,9 @@ export function useAssistant() {
     talking,
     transcribing,
     sendText,
-    cancel,
+    pause,
+    resume,
+    stop,
     startTalking,
     stopTalking,
   };

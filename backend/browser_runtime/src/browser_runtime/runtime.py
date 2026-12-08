@@ -7,6 +7,7 @@ from playwright.async_api import BrowserContext, Page
 
 from browser_runtime.config import Settings
 from browser_runtime.connection import BrowserConnection
+from browser_runtime.control import Fingerprint
 
 logger = logging.getLogger(__name__)
 
@@ -41,6 +42,13 @@ class BrowserRuntime:
     async def close(self) -> None:
         await self._connection.disconnect()
         self._context = None
+
+    def fingerprint(self) -> Fingerprint:
+        if self._active is None:
+            return (None, None)
+        page = self._pages.get(self._active)
+        return (self._active, page.url if page is not None else None)
+
 
     def _bind(self, context: BrowserContext) -> None:
         self._context = context

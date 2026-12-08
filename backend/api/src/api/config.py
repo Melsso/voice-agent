@@ -19,5 +19,7 @@ class Settings(BaseSettings):
     voice_ws_url: str = "ws://voice:8200/ws"
     session_id: str = "default"
 
+    replay_count: int = 300
+
 
 settings = Settings()

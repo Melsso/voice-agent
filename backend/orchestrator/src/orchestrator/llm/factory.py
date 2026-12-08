@@ -3,6 +3,11 @@ from orchestrator.llm.base import LLMProvider
 
 
 def create_provider(settings: Settings) -> LLMProvider:
+    if settings.llm_provider == "fake":
+        from orchestrator.llm.fake_provider import FakeProvider
+
+        return FakeProvider()
+
     if settings.llm_provider == "anthropic":
         from orchestrator.llm.anthropic_provider import AnthropicProvider
 

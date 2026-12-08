@@ -29,8 +29,12 @@ contracts = { path = "../contracts" }
 [dependency-groups]
 dev = [
     "mypy>=2.4.1",
+    "pytest>=8.0",
     "ruff>=0.17.6",
 ]
 
 [tool.mypy]
 plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

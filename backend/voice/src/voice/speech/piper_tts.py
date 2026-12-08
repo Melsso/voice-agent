@@ -1,6 +1,6 @@
 import asyncio
 import threading
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 from pathlib import Path
 
 from piper import PiperVoice
@@ -12,7 +12,7 @@ class PiperTTS:
         self.sample_rate: int = self._voice.config.sample_rate
         self._lock = threading.Lock()
 
-    async def synthesize(self, text: str) -> AsyncIterator[bytes]:
+    async def synthesize(self, text: str) -> AsyncGenerator[bytes, None]:
         for chunk in await asyncio.to_thread(self._render, text):
             yield chunk
 

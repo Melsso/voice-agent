@@ -42,8 +42,14 @@ class TtsStop(BaseModel):
 class Transcript(BaseModel):
     type: Literal["transcript"] = "transcript"
     text: str
+    submitted: bool = False
 
 
 class VoiceError(BaseModel):
     type: Literal["voice_error"] = "voice_error"
     message: str
+
+
+class BarrierReached(BaseModel):
+    type: Literal["barrier_reached"] = "barrier_reached"
+    token: str
