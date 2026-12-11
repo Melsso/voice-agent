@@ -1,6 +1,7 @@
 import asyncio
 import logging
 import time
+from dataclasses import dataclass
 
 from contracts import (
     COMMANDS_STREAM,
@@ -26,6 +27,13 @@ from orchestrator.publisher import EventPublisher
 logger = logging.getLogger(__name__)
 
 
+@dataclass
+class _ActiveRun:
+    run_id: str
+    control: RunControl
+    task: asyncio.Task[None]
+
+
 class OrchestratorService:
     def __init__(
         self,
@@ -38,10 +46,7 @@ class OrchestratorService:
         self._executor = executor
         self._store = store
         self._publisher = publisher
-        self._runs: dict[str, asyncio.Task[None]] = {}
-        self._controls: dict[str, RunControl] = {}
-        self._run_ids: dict[str, str] = {}
-        self._histories: dict[str, list[Message]] = {}
+        self._runs: dict[str, _ActiveRun] = {}
 
     async def serve(self) -> None:
         last_id = f"{int(time.time() * 1000)}-0"
@@ -65,7 +70,7 @@ class OrchestratorService:
                     logger.exception("Failed to handle command %s", entry_id)
 
     async def shutdown(self) -> None:
-        tasks = [t for t in self._runs.values() if not t.done()]
+        tasks = [run.task for run in self._runs.values() if not run.task.done()]
         for task in tasks:
             task.cancel()
         await asyncio.gather(*tasks, return_exceptions=True)
@@ -86,18 +91,9 @@ class OrchestratorService:
         elif isinstance(command, ResumeRun):
             await self._resume(command.session_id)
 
-    def _active(self, session_id: str) -> tuple[RunControl, str] | None:
-        task = self._runs.get(session_id)
-        control = self._controls.get(session_id)
-        run_id = self._run_ids.get(session_id)
-        if task is None or task.done() or control is None or run_id is None:
-            return None
-        return control, run_id
-
-    async def _history(self, session_id: str) -> list[Message]:
-        if session_id not in self._histories:
-            self._histories[session_id] = await self._store.load(session_id)
-        return self._histories[session_id]
+    def _active(self, session_id: str) -> _ActiveRun | None:
+        run = self._runs.get(session_id)
+        return None if run is None or run.task.done() else run
 
     async def _start(self, command: StartRun) -> None:
         if self._active(command.session_id) is not None:
@@ -110,13 +106,10 @@ class OrchestratorService:
             )
             return
 
-        history = await self._history(command.session_id)
+        history = await self._store.load(command.session_id)
         control = RunControl()
-        self._controls[command.session_id] = control
-        self._run_ids[command.session_id] = command.run_id
-        self._runs[command.session_id] = asyncio.create_task(
-            self._run(command, history, control)
-        )
+        task = asyncio.create_task(self._run(command, history, control))
+        self._runs[command.session_id] = _ActiveRun(command.run_id, control, task)
 
     async def _run(
         self, command: StartRun, history: list[Message], control: RunControl
@@ -131,24 +124,25 @@ class OrchestratorService:
             )
         finally:
             await self._store.save(command.session_id, history)
+            current = self._runs.get(command.session_id)
+            if current is not None and current.run_id == command.run_id:
+                del self._runs[command.session_id]
 
     def _cancel(self, session_id: str) -> None:
-        task = self._runs.get(session_id)
-        if task is not None and not task.done():
-            task.cancel()
+        run = self._active(session_id)
+        if run is not None:
+            run.task.cancel()
 
     async def _pause(self, session_id: str) -> None:
-        active = self._active(session_id)
-        if active is not None:
-            control, run_id = active
+        run = self._active(session_id)
+        if run is not None:
             await self._executor.pause(
-                session_id=session_id, run_id=run_id, control=control
+                session_id=session_id, run_id=run.run_id, control=run.control
             )
 
     async def _resume(self, session_id: str) -> None:
-        active = self._active(session_id)
-        if active is not None:
-            control, run_id = active
+        run = self._active(session_id)
+        if run is not None:
             await self._executor.resume(
-                session_id=session_id, run_id=run_id, control=control
+                session_id=session_id, run_id=run.run_id, control=run.control
             )

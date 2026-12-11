@@ -21,7 +21,11 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         asyncio.to_thread(create_stt, settings),
         asyncio.to_thread(create_tts, settings),
     )
-    app.state.redis = Redis.from_url(settings.redis_url, decode_responses=True)
+    app.state.redis = Redis.from_url(
+        settings.redis_url,
+        socket_timeout=settings.redis_socket_timeout,
+        decode_responses=True
+    )
     logger.info("Speech models ready")
     try:
         yield

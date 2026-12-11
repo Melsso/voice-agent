@@ -1,38 +1,21 @@
+networks:
+  default:
+    name: voice-agent
+
 services:
   browser:
     build:
       context: ./browser
       dockerfile: Dockerfile
-    restart: unless-stopped
-    init: true
-    shm_size: "2gb"
-    stop_grace_period: 30s
-    cap_drop:
-      - ALL
-    cap_add:
-      - SETUID
-      - SETGID
-    security_opt:
-      - seccomp:./browser/seccomp.json
-      - no-new-privileges:true
-    env_file:
-      - path: ./browser/.env
-        required: true
-    expose:
-      - "6080"
-      - "9223"
-    volumes:
-      - browser-profile:/home/browser/chrome-profile
-    healthcheck:
-      test:
-        - CMD
-        - python3
-        - -c
-        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9223/json/version', timeout=2)"
-      interval: 3s
-      timeout: 3s
-      retries: 20
-      start_period: 5s
+    image: voice-agent/browser:dev
+    profiles: ["images"]
+
+  browser-runtime:
+    build:
+      context: ../backend/browser_runtime
+      dockerfile: Dockerfile
+    image: voice-agent/browser-runtime:dev
+    profiles: ["images"]
 
   redis:
     image: redis:7-alpine
@@ -40,38 +23,27 @@ services:
     command: ["redis-server", "--appendonly", "yes", "--save", ""]
     volumes:
       - redis-data:/data
-    expose:
-      - "6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 3s
       timeout: 3s
       retries: 10
 
-  browser-runtime:
+  session-manager:
     build:
-      context: ../backend/browser_runtime
-      dockerfile: Dockerfile
+      context: ../backend
+      dockerfile: session_manager/Dockerfile
     restart: unless-stopped
     init: true
+    env_file:
+      - path: ../backend/session_manager/.env
+        required: true
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./browser/seccomp.json:/etc/seccomp/browser.json:ro
     depends_on:
-      browser:
+      redis:
         condition: service_healthy
-    expose:
-      - "8100"
-    # For testing with the MCP Inspector, publish the port temporarily:
-    # ports:
-    #   - "127.0.0.1:8100:8100"
-    healthcheck:
-      test:
-        - CMD
-        - python
-        - -c
-        - "import socket; socket.create_connection(('127.0.0.1', 8100), 2).close()"
-      interval: 3s
-      timeout: 3s
-      retries: 20
-      start_period: 5s
 
   orchestrator:
     build:
@@ -82,15 +54,8 @@ services:
     env_file:
       - path: ../backend/orchestrator/.env
         required: true
-    environment:
-      # socket_timeout must stay above the 5 s BLOCK used by the stream reads.
-      ORCH_REDIS_URL: redis://redis:6379/0?socket_timeout=30
-      ORCH_MCP_URL: http://browser-runtime:8100/mcp
-      ORCH_LLM_PROVIDER: ${ORCH_LLM_PROVIDER:-anthropic}
     depends_on:
       redis:
-        condition: service_healthy
-      browser-runtime:
         condition: service_healthy
 
   voice:
@@ -99,58 +64,30 @@ services:
       dockerfile: voice/Dockerfile
     restart: unless-stopped
     init: true
-    environment:
-      VOICE_REDIS_URL: redis://redis:6379/0?socket_timeout=30
-      VOICE_SUBMIT_TRANSCRIPTS: ${VOICE_SUBMIT_TRANSCRIPTS:-true}
+    env_file:
+      - path: ../backend/voice/.env
+        required: true
     volumes:
       - voice-models:/models
+    deploy:
+      replicas: ${VOICE_REPLICAS:-1}
     depends_on:
       redis:
         condition: service_healthy
-    expose:
-      - "8200"
-    healthcheck:
-      test:
-        - CMD
-        - python
-        - -c
-        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8200/health', timeout=2)"
-      interval: 5s
-      timeout: 3s
-      retries: 120
-      start_period: 10s
 
   api:
-    env_file:
-      - path: ../backend/api/.env
-        required: true
     build:
       context: ../backend
       dockerfile: api/Dockerfile
     restart: unless-stopped
+    env_file:
+      - path: ../backend/api/.env
+        required: true
     depends_on:
-      browser:
-        condition: service_healthy
       redis:
         condition: service_healthy
-    environment:
-      API_HOST: 0.0.0.0
-      API_PORT: 8000
-      API_BROWSER_HTTP_URL: http://browser:6080
-      API_REDIS_URL: redis://redis:6379/0?socket_timeout=30
-      API_VOICE_WS_URL: ws://voice:8200/ws
     ports:
-      - "127.0.0.1:8000:8000"
-    healthcheck:
-      test:
-        - CMD
-        - python
-        - -c
-        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"
-      interval: 5s
-      timeout: 3s
-      retries: 5
-      start_period: 10s
+      - "${API_HOST:-127.0.0.1}:${API_PORT:-8000}:${API_PORT:-8000}"
 
   frontend:
     build:
@@ -162,9 +99,8 @@ services:
       api:
         condition: service_healthy
     ports:
-      - "127.0.0.1:5173:80"
+      - "5173:80"
 
 volumes:
-  browser-profile:
   voice-models:
   redis-data:

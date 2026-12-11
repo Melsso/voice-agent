@@ -1,4 +1,5 @@
 import shutil
+import uuid
 from pathlib import Path
 from urllib.request import urlopen
 
@@ -14,7 +15,7 @@ def _voice_url(voice: str, filename: str) -> str:
 
 
 def _download(url: str, target: Path) -> None:
-    partial = target.with_name(target.name + ".part")
+    partial = target.with_name(f"{target.name}.{uuid.uuid4().hex}.part")
     with urlopen(url, timeout=60) as response, open(partial, "wb") as out:
         shutil.copyfileobj(response, out)
     partial.replace(target)

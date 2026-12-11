@@ -10,20 +10,23 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    host: str = "0.0.0.0"
-    port: int = 8200
-    redis_url: str = "redis://redis:6379/0"
+    host: str
+    port: int
+    redis_url: str
+    redis_socket_timeout: float = 30.0
 
     models_dir: Path = Path("/models")
 
-    stt_provider: str = "whisper"
-    stt_model: str = "small.en"
-    stt_language: str = "en"
-    stt_device: str = "cpu"
-    stt_compute_type: str = "int8"
+    stt_provider: str
+    stt_model: str
+    stt_language: str
+    stt_device: str
+    stt_compute_type: str
+    stt_workers: int = 2
+    stt_cpu_threads: int = 0
 
-    tts_provider: str = "piper"
-    tts_voice: str = "en_US-lessac-medium"
+    tts_provider: str
+    tts_voice: str
 
     submit_transcripts: bool = True
 

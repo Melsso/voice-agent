@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Mic, Pause, Play, Square, ArrowUp } from 'lucide-react'
 import type { ChatInputProps } from '../../types/assistant'
 
 function ChatInput({
@@ -21,8 +22,8 @@ function ChatInput({
     setMessage('')
   }
 
-  const buttonClass = "w-11 h-11 shrink-0 flex items-center justify-center rounded-xl text-xl transition-colors";
-  const quietButton = "bg-gray-800 text-gray-400 hover:text-white disabled:opacity-40 disabled:hover:text-gray-400";
+  const buttonClass = "w-9 h-9 shrink-0 flex items-center justify-center rounded-lg transition-colors";
+  const quietButton = "text-gray-400 hover:text-white hover:bg-gray-700/50 disabled:opacity-40 disabled:hover:text-gray-400";
 
   return (
     <div className="shrink-0 p-4 border-t border-gray-800">
@@ -52,10 +53,10 @@ function ChatInput({
           onContextMenu={(e) => e.preventDefault()}
           title="Hold to talk"
           className={`${buttonClass} select-none touch-none ${
-            talking ? 'bg-red-600 text-white' : 'bg-gray-800 text-gray-400 hover:text-white'
+            talking ? 'text-red-400 bg-red-500/10' : 'text-gray-400 hover:text-white hover:bg-gray-700/50'
           }`}
         >
-          🎙
+          <Mic size={19} strokeWidth={1.6} />
         </button>
 
         <button
@@ -65,16 +66,16 @@ function ChatInput({
           title={paused ? 'Resume the run' : 'Pause the run'}
           className={`${buttonClass} ${quietButton}`}
         >
-          {paused ? '▶' : '⏸'}
+          {paused ? <Play size={19} strokeWidth={1.6} /> : <Pause size={19} strokeWidth={1.6} />}
         </button>
 
         <button
           type="button"
           onClick={onStop}
           title="Stop: ends the run and silences playback"
-          className={`${buttonClass} ${quietButton}`}
+          className={`${buttonClass} ${quietButton} hover:text-red-400`}
         >
-          ■
+          <Square size={17} strokeWidth={1.6} />
         </button>
 
         <button
@@ -82,9 +83,9 @@ function ChatInput({
           onClick={handleSubmit}
           disabled={!message.trim()}
           title="Send message"
-          className={`${buttonClass} bg-blue-600 text-white hover:bg-blue-500 disabled:opacity-40`}
+          className={`${buttonClass} text-blue-400 hover:text-blue-300 hover:bg-blue-500/10 disabled:opacity-40`}
         >
-          ↑
+          <ArrowUp size={20} strokeWidth={1.8} />
         </button>
       </div>
 

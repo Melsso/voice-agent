@@ -46,12 +46,13 @@ RUN useradd --create-home --shell /bin/bash browser \
 
 RUN printf "\n#noVNC_control_bar_anchor { display: none !important; }\n" >> /usr/share/novnc/app/styles/base.css
 
-# Serve the viewer for a plain "/" request, so /api/browser/ needs no file name.
+# Serve the viewer for a plain "/" request, so /api/browser/<session>/ needs no file name.
 RUN ln -sf vnc.html /usr/share/novnc/index.html
 
 # noVNC reads its settings from the URL query. On first load, set the query
-# before noVNC's own code runs, so the iframe src can stay /api/browser/.
-RUN sed -i '/<head>/a\    <script>if (!location.search) history.replaceState(null, "", location.pathname + "?autoconnect=true&resize=remote&path=api/browser/websockify");</script>' /usr/share/novnc/vnc.html \
+# before noVNC's own code runs. The WebSocket path is derived from the page's
+# own URL, so the same image works behind any per-session prefix.
+RUN sed -i '/<head>/a\    <script>if (!location.search) history.replaceState(null, "", location.pathname + "?autoconnect=true&resize=remote&path=" + location.pathname.slice(1) + "websockify");</script>' /usr/share/novnc/vnc.html \
     && { grep -Fq 'history.replaceState' /usr/share/novnc/vnc.html \
          || { echo "vnc.html patch did not apply (no <head> line found)" >&2; exit 1; }; }
 

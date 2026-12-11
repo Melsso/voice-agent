@@ -20,6 +20,7 @@ RUN uv sync --frozen --no-dev
 
 USER appuser
 
-EXPOSE 8200
+HEALTHCHECK --interval=5s --timeout=3s --retries=120 --start-period=10s \
+    CMD ["python", "-c", "import os, urllib.request; urllib.request.urlopen(f'http://127.0.0.1:{os.environ[\"VOICE_PORT\"]}/health', timeout=2)"]
 
 CMD ["uv", "run", "--no-sync", "python", "-m", "voice.main"]
