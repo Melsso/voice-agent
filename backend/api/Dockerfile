@@ -10,6 +10,7 @@ COPY api/src /app/api/src
 WORKDIR /app/api
 RUN uv sync --frozen --no-dev
 
-EXPOSE 8000
+HEALTHCHECK --interval=5s --timeout=3s --retries=5 --start-period=10s \
+    CMD ["python", "-c", "import os, urllib.request; urllib.request.urlopen(f'http://127.0.0.1:{os.environ[\"API_PORT\"]}/health', timeout=2)"]
 
 CMD ["uv", "run", "--no-sync", "python", "-m", "api.main"]

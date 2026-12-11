@@ -28,11 +28,10 @@ from orchestrator.llm.base import (
     ToolSpec,
     TurnComplete,
 )
-from orchestrator.mcp_client import ToolClient
 from orchestrator.narration import NarrationRelay
 from orchestrator.prompts import SYSTEM_PROMPT
 from orchestrator.publisher import EventPublisher
-from orchestrator.runtime_control import RuntimeControl
+from orchestrator.sessions import SessionHandle, SessionRegistry
 from orchestrator.speech import SpeechSync
 
 logger = logging.getLogger(__name__)
@@ -47,6 +46,7 @@ class _Run:
     session_id: str
     run_id: str
     control: RunControl
+    handle: SessionHandle
     pacing: bool = False
 
 
@@ -54,15 +54,13 @@ class Executor:
     def __init__(
         self,
         provider: LLMProvider,
-        tools: ToolClient,
-        runtime: RuntimeControl,
+        sessions: SessionRegistry,
         speech: SpeechSync,
         publisher: EventPublisher,
         settings: Settings,
     ) -> None:
         self._provider = provider
-        self._tools = tools
-        self._runtime = runtime
+        self._sessions = sessions
         self._speech = speech
         self._publisher = publisher
         self._settings = settings
@@ -71,7 +69,9 @@ class Executor:
         if control.paused:
             return
         control.pause()
-        await self._runtime.pause()
+        handle = self._sessions.peek(session_id)
+        if handle is not None:
+            await handle.runtime.pause()
         await self._publisher.publish(
             StateChanged(session_id=session_id, run_id=run_id, state=RunState.PAUSED)
         )
@@ -79,13 +79,15 @@ class Executor:
     async def resume(self, *, session_id: str, run_id: str, control: RunControl) -> None:
         if not control.paused:
             return
-        info = await self._runtime.resume()
-        if info.changed:
-            where = f" (now {info.url})" if info.url else ""
-            control.pending_note = (
-                "[Note: while the run was paused, the active browser tab changed"
-                f"{where}. Check the page again before continuing.]"
-            )
+        handle = self._sessions.peek(session_id)
+        if handle is not None:
+            info = await handle.runtime.resume()
+            if info.changed:
+                where = f" (now {info.url})" if info.url else ""
+                control.pending_note = (
+                    "[Note: while the run was paused, the active browser tab changed"
+                    f"{where}. Check the page again before continuing.]"
+                )
         control.resume()
         await self._publisher.publish(
             StateChanged(session_id=session_id, run_id=run_id, state=control.phase)
@@ -101,18 +103,20 @@ class Executor:
         control: RunControl,
     ) -> None:
         emit = functools.partial(self._emit, session_id, run_id)
-        run = _Run(session_id, run_id, control)
 
         history.append(Message(role="user", text=text))
         status, detail = RunStatus.FAILED, None
         turn: Message | None = None
         results: list[ToolResult] = []
+        handle: SessionHandle | None = None
 
         try:
             await emit(RunStarted, text=text)
+            handle = await self._sessions.require(session_id)
+            run = _Run(session_id, run_id, control, handle)
             run.pacing = self._settings.speech_pacing and await self._speech.available(session_id)
-            await self._runtime.reset(pacing=run.pacing)
-            specs = await self._tools.list_tools()
+            await handle.runtime.reset(pacing=run.pacing)
+            specs = await handle.tools.list_tools()
 
             steps = 0
             while True:
@@ -160,7 +164,8 @@ class Executor:
                 self._commit(history, turn, results)
             if history and history[-1].role == "user":
                 history.append(Message(role="assistant", text=RUN_ENDED_NOTE))
-            await self._runtime.reset(pacing=False)
+            if handle is not None:
+                await handle.runtime.reset(pacing=False)
             await emit(StateChanged, state=RunState.IDLE)
             await emit(RunFinished, status=status, message=detail)
 
@@ -234,27 +239,27 @@ class Executor:
             session_id=run.session_id,
             run_id=run.run_id,
             control=run.control,
-            runtime=self._runtime,
+            runtime=run.handle.runtime,
             speech=self._speech,
             publisher=self._publisher,
             pacing=run.pacing,
         )
 
         task = asyncio.ensure_future(
-            self._tools.call(call.name, call.arguments, relay.on_progress)
+            run.handle.tools.call(call.name, call.arguments, relay.on_progress)
         )
         cancelled = False
         try:
             content, is_error = await self._await_tool(task, run.control)
         except asyncio.CancelledError:
             cancelled = True
-            await self._runtime.stop()
+            await run.handle.runtime.stop()
             content, is_error = await self._finish_in_flight(task)
         except TimeoutError:
-            await self._runtime.stop()
+            await run.handle.runtime.stop()
             task.cancel()
             content, is_error = "The tool timed out and was stopped.", True
-        except (RuntimeError, ConnectionError, OSError) as exc:
+        except Exception as exc:  # noqa: BLE001
             content, is_error = f"Tool call failed: {exc}", True
         finally:
             await relay.close(drain=not cancelled)
@@ -288,11 +293,7 @@ class Executor:
     ) -> tuple[str, bool]:
         try:
             return await asyncio.wait_for(task, timeout=self._settings.tool_grace_seconds)
-        except TimeoutError:
-            logger.warning("Tool did not finish within the grace period")
-            return "Tool did not finish after the run was stopped.", True
-        except (RuntimeError, ConnectionError, OSError) as exc:
-            logger.exception("Tool failed while finishing after cancellation")
+        except Exception as exc:  # noqa: BLE001
             return f"Tool did not finish after the run was stopped: {exc!r}", True
 
     @staticmethod

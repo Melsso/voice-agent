@@ -1,4 +1,5 @@
 import asyncio
+from types import SimpleNamespace
 from typing import Any
 
 from contracts import EventBase, Narration
@@ -105,3 +106,14 @@ class FakeTools:
         if self.hold:
             await self.release.wait()
         return '{"title": "Example Domain"}', False
+
+
+class FakeSessions:
+    def __init__(self, tools: FakeTools, runtime: FakeRuntime) -> None:
+        self.handle = SimpleNamespace(tools=tools, runtime=runtime)
+
+    def peek(self, session_id: str) -> Any:
+        return self.handle
+
+    async def require(self, session_id: str) -> Any:
+        return self.handle

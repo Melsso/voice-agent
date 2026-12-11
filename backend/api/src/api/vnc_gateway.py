@@ -1,13 +1,11 @@
-
 import asyncio
 
+from contracts import SessionInfo
 from Crypto.Cipher import DES
 from fastapi import WebSocket, WebSocketDisconnect
 from starlette.websockets import WebSocketState
 from websockets.asyncio.client import connect
 from websockets.exceptions import WebSocketException
-
-from api.config import settings
 
 RFB_VERSION = b"RFB 003.008\n"
 WEBSOCKET_MAX_SIZE = 32 * 1024 * 1024
@@ -115,10 +113,10 @@ async def close_frontend(websocket: WebSocket, code: int, reason: str = "") -> N
         await websocket.close(code=code, reason=reason)
 
 
-async def proxy_vnc_websocket(websocket: WebSocket) -> None:
+async def proxy_vnc_websocket(websocket: WebSocket, info: SessionInfo) -> None:
     await websocket.accept()
 
-    upstream_url = settings.browser_http_url.rstrip("/")
+    upstream_url = info.browser_url.rstrip("/")
     upstream_url = upstream_url.replace("https://", "wss://", 1)
     upstream_url = upstream_url.replace("http://", "ws://", 1)
     upstream_url += "/websockify"
@@ -131,10 +129,7 @@ async def proxy_vnc_websocket(websocket: WebSocket) -> None:
         ) as upstream_ws:
             upstream = WSByteStream(upstream_ws)
 
-            server_init = await authenticate_upstream(
-                upstream,
-                settings.vnc_password.get_secret_value(),
-            )
+            server_init = await authenticate_upstream(upstream, info.vnc_password)
 
             await authenticate_frontend(websocket)
             await websocket.send_bytes(server_init)

@@ -1,8 +1,14 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { AudioPlayer, MicCapture } from '../lib/audio'
-import type { ServerMessage } from '../lib/protocol'
-import type { ChatMessage, ConnectionStatus, RunState } from '../types/assistant'
+import { AudioPlayer, MicCapture } from '../lib/audio';
+import type { ServerMessage } from '../lib/protocol';
+import { SESSION_ID } from '../lib/session';
+import type {
+  ChatMessage,
+  ConnectionStatus,
+  RunState,
+  SessionStatus,
+} from '../types/assistant';
 
 const RECONNECT_DELAY_MS = 1500;
 
@@ -11,11 +17,13 @@ const nextId = () => String(++counter);
 
 function socketUrl(): string {
   const scheme = window.location.protocol === 'https:' ? 'wss' : 'ws';
-  return `${scheme}://${window.location.host}/api/ws`;
+  return `${scheme}://${window.location.host}/api/ws?session=${SESSION_ID}`;
 }
 
 export function useAssistant() {
   const [status, setStatus] = useState<ConnectionStatus>('connecting');
+  const [sessionStatus, setSessionStatus] = useState<SessionStatus>('starting');
+  const [sessionMessage, setSessionMessage] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [runState, setRunState] = useState<RunState>('idle');
   const [talking, setTalking] = useState(false);
@@ -39,10 +47,15 @@ export function useAssistant() {
 
     const handle = (data: ServerMessage) => {
       switch (data.type) {
+        case 'session_status':
+          setSessionStatus(data.status);
+          setSessionMessage(data.message ?? '');
+          break;
+
         case 'state_changed':
-          setRunState(data.state)
+          setRunState(data.state);
           if (data.state === 'paused') playerRef.current?.stop();
-          break
+          break;
 
         case 'run_started': {
           const id = nextId();
@@ -53,7 +66,7 @@ export function useAssistant() {
         case 'text_delta': {
           const id = nextId();
           setMessages((prev) => {
-            const last = prev[prev.length - 1]
+            const last = prev[prev.length - 1];
             if (last && last.kind === 'assistant' && last.runId === data.run_id) {
               return [...prev.slice(0, -1), { ...last, text: last.text + data.text }];
             }
@@ -105,6 +118,7 @@ export function useAssistant() {
 
         case 'transcript': {
           setTranscribing(false);
+          // A submitted transcript already shows up through run_started.
           if (data.text && !data.submitted) {
             const id = nextId();
             setMessages((prev) => [...prev, { id, kind: 'user', text: data.text }]);
@@ -131,7 +145,7 @@ export function useAssistant() {
         case 'speech_barrier':
           break;
       }
-    }
+    };
 
     const open = () => {
       const current = new WebSocket(socketUrl());
@@ -142,8 +156,10 @@ export function useAssistant() {
         socketRef.current = current;
         setMessages([]);
         setRunState('idle');
+        setSessionStatus('starting');
+        setSessionMessage('');
         setStatus('connected');
-      }
+      };
 
       current.onmessage = (event: MessageEvent<string | ArrayBuffer>) => {
         if (typeof event.data === 'string') {
@@ -155,10 +171,10 @@ export function useAssistant() {
         } else {
           playerRef.current?.enqueue(event.data);
         }
-      }
+      };
 
       current.onclose = () => {
-        if (socketRef.current === current) socketRef.current = null
+        if (socketRef.current === current) socketRef.current = null;
         setStatus('disconnected');
         setRunState('idle');
         setTranscribing(false);
@@ -168,17 +184,17 @@ export function useAssistant() {
             open();
           }, RECONNECT_DELAY_MS);
         }
-      }
-    }
+      };
+    };
 
     open();
 
     return () => {
-      disposed = true
-      window.clearTimeout(retryTimer)
-      socket?.close()
-      playerRef.current?.close()
-      playerRef.current = null
+      disposed = true;
+      window.clearTimeout(retryTimer);
+      socket?.close();
+      playerRef.current?.close();
+      playerRef.current = null;
     };
   }, [addSystem]);
 
@@ -207,7 +223,7 @@ export function useAssistant() {
       if (!sendJson({ type: 'start_run', text })) addSystem('Not connected to the server.');
     },
     [addSystem, sendJson],
-  )
+  );
 
   const pause = useCallback(() => {
     playerRef.current?.stop();
@@ -223,6 +239,10 @@ export function useAssistant() {
     playerRef.current?.stop();
     sendJson({ type: 'playback_stop' });
     sendJson({ type: 'cancel_run' });
+  }, [sendJson]);
+
+  const takeOver = useCallback(() => {
+    sendJson({ type: 'take_over' });
   }, [sendJson]);
 
   const finishTalking = useCallback(async () => {
@@ -255,7 +275,7 @@ export function useAssistant() {
       await mic.start((chunk) => {
         const socket = socketRef.current;
         if (socket && socket.readyState === WebSocket.OPEN) socket.send(chunk);
-      })
+      });
     } catch (error) {
       startingRef.current = false;
       holdingRef.current = false;
@@ -267,6 +287,7 @@ export function useAssistant() {
     }
     startingRef.current = false;
 
+    // The button was released while the microphone was still starting.
     if (!holdingRef.current) await finishTalking();
   }, [addSystem, finishTalking, sendJson]);
 
@@ -279,6 +300,8 @@ export function useAssistant() {
 
   return {
     status,
+    sessionStatus,
+    sessionMessage,
     messages,
     runState,
     talking,
@@ -287,6 +310,7 @@ export function useAssistant() {
     pause,
     resume,
     stop,
+    takeOver,
     startTalking,
     stopTalking,
   };

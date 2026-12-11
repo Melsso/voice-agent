@@ -8,6 +8,8 @@ def main() -> None:
         "api.api:app",
         host=settings.host,
         port=settings.port,
+        ws_ping_interval=settings.ws_ping_interval,
+        ws_ping_timeout=settings.ws_ping_timeout,
     )
 
 

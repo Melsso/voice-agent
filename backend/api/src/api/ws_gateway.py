@@ -2,9 +2,11 @@ import asyncio
 import contextlib
 import json
 import logging
+import uuid
 
 from contracts import (
     COMMANDS_STREAM,
+    HEARTBEAT_SECONDS,
     PAYLOAD_FIELD,
     CancelRun,
     Command,
@@ -24,28 +26,87 @@ from websockets.asyncio.client import ClientConnection, connect
 from websockets.exceptions import WebSocketException
 
 from api.config import settings
+from api.sessions import Beat, SessionDirectory, SessionUnavailable
 
 logger = logging.getLogger(__name__)
 
 VOICE_MAX_SIZE = 8 * 1024 * 1024
 
+CLOSE_NORMAL = 1000
+CLOSE_EXPIRED = 4001
+CLOSE_VOICE_LOST = 4002
+
+
+def _is_take_over(raw: str) -> bool:
+    try:
+        data = json.loads(raw)
+    except json.JSONDecodeError:
+        return False
+    return isinstance(data, dict) and data.get("type") == "take_over"
+
 
 class ClientSession:
-    def __init__(self, websocket: WebSocket, redis: Redis) -> None:
+    def __init__(
+        self,
+        websocket: WebSocket,
+        redis: Redis,
+        directory: SessionDirectory,
+        session_id: str,
+    ) -> None:
         self._ws = websocket
         self._redis = redis
-        self._session_id = settings.session_id
+        self._directory = directory
+        self._session_id = session_id
+        self._token = uuid.uuid4().hex
         self._voice: ClientConnection | None = None
         self._send_lock = asyncio.Lock()
+        self._attached = False
         self._closed = False
 
     async def run(self) -> None:
         await self._ws.accept()
-        await self._connect_voice()
+        try:
+            owned = await self._acquire()
+        except SessionUnavailable as exc:
+            await self._send_status("unavailable", str(exc))
+            await self._close(1011)
+            return
+        if not owned:
+            return
+        try:
+            await self._serve()
+        finally:
+            self._closed = True
+            await self._directory.release_owner(self._session_id, self._token)
 
-        background = [asyncio.create_task(self._forward_events())]
-        if self._voice is not None:
-            background.append(asyncio.create_task(self._forward_voice(self._voice)))
+    async def _acquire(self) -> bool:
+        if await self._directory.claim_owner(self._session_id, self._token):
+            return True
+
+        await self._send_status("busy")
+        while True:
+            message = await self._ws.receive()
+            if message["type"] == "websocket.disconnect":
+                return False
+            text = message.get("text")
+            if text is not None and _is_take_over(text):
+                # The previous owner notices on its next heartbeat and closes itself.
+                await self._directory.take_over(self._session_id, self._token)
+                return True
+
+    async def _serve(self) -> None:
+        if not await self._connect_voice():
+            await self._close(CLOSE_VOICE_LOST)
+            return
+        voice = self._voice
+        assert voice is not None
+
+        background = [
+            asyncio.create_task(self._forward_events()),
+            asyncio.create_task(self._prepare_session()),
+            asyncio.create_task(self._heartbeat()),
+            asyncio.create_task(self._forward_voice(voice)),
+        ]
 
         try:
             await self._receive_loop()
@@ -54,13 +115,40 @@ class ClientSession:
             for task in background:
                 task.cancel()
             await asyncio.gather(*background, return_exceptions=True)
-            if self._voice is not None:
-                with contextlib.suppress(Exception):
-                    await self._voice.close()
+            with contextlib.suppress(Exception):
+                await voice.close()
+
+    async def _prepare_session(self) -> None:
+        await self._send_status("starting")
+        try:
+            await self._directory.attach(self._session_id, self._token)
+        except SessionUnavailable as exc:
+            await self._send_status("unavailable", str(exc))
+            return
+        self._attached = True
+        await self._send_status("ready")
+
+    async def _heartbeat(self) -> None:
+        while True:
+            await asyncio.sleep(HEARTBEAT_SECONDS)
+            beat = await self._directory.heartbeat(
+                self._session_id, self._token, renew=self._attached
+            )
+            if beat is Beat.TAKEN:
+                await self._send_status("taken")
+                await self._close(CLOSE_NORMAL)
+                return
+            if beat is Beat.LAPSED:
+                await self._send_status("unavailable", "The browser session expired.")
+                await self._close(CLOSE_EXPIRED)
+                return
 
     async def _receive_loop(self) -> None:
         while True:
-            message = await self._ws.receive()
+            try:
+                message = await self._ws.receive()
+            except (RuntimeError, WebSocketDisconnect):
+                return
             if message["type"] == "websocket.disconnect":
                 return
 
@@ -91,6 +179,8 @@ class ClientSession:
             await self._push_command(PauseRun(session_id=self._session_id))
         elif kind == "resume_run":
             await self._push_command(ResumeRun(session_id=self._session_id))
+        elif kind == "take_over":
+            return
         else:
             try:
                 control = voice_control_adapter.validate_python(data)
@@ -121,7 +211,7 @@ class ClientSession:
         except WebSocketException:
             logger.info("Voice connection closed while sending")
 
-    async def _connect_voice(self) -> None:
+    async def _connect_voice(self) -> bool:
         url = f"{settings.voice_ws_url}?session_id={self._session_id}"
         try:
             self._voice = await connect(url, open_timeout=5, max_size=VOICE_MAX_SIZE)
@@ -130,6 +220,8 @@ class ClientSession:
             await self._send_json(
                 {"type": "voice_error", "message": "Voice service is not reachable"}
             )
+            return False
+        return True
 
     async def _forward_voice(self, voice: ClientConnection) -> None:
         try:
@@ -147,6 +239,7 @@ class ClientSession:
                 await self._send_json(
                     {"type": "voice_error", "message": "Voice connection lost"}
                 )
+                await self._close(CLOSE_VOICE_LOST)
 
     async def _replay(self, stream: str) -> str:
         while True:
@@ -183,6 +276,10 @@ class ClientSession:
                 if payload:
                     await self._send_text(payload)
 
+    async def _close(self, code: int) -> None:
+        with contextlib.suppress(Exception):
+            await self._ws.close(code=code)
+
     async def _send_text(self, text: str) -> None:
         async with self._send_lock:
             with contextlib.suppress(WebSocketDisconnect, RuntimeError, OSError):
@@ -198,3 +295,9 @@ class ClientSession:
 
     async def _send_error(self, message: str) -> None:
         await self._send_json({"type": "error", "message": message})
+
+    async def _send_status(self, status: str, message: str = "") -> None:
+        payload = {"type": "session_status", "status": status}
+        if message:
+            payload["message"] = message
+        await self._send_json(payload)

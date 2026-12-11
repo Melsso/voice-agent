@@ -13,6 +13,8 @@ def create_stt(settings: Settings) -> SpeechToText:
             device=settings.stt_device,
             compute_type=settings.stt_compute_type,
             download_root=settings.models_dir / "whisper",
+            workers=settings.stt_workers,
+            cpu_threads=settings.stt_cpu_threads,
         )
     raise RuntimeError(f"Unknown STT provider: {settings.stt_provider}")
 

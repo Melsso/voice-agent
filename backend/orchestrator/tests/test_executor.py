@@ -17,7 +17,14 @@ from orchestrator.llm.base import (
 )
 from orchestrator.llm.fake_provider import FakeProvider
 from orchestrator.runtime_control import ResumeInfo
-from tests.fakes import FakePublisher, FakeRuntime, FakeSpeech, FakeTools, user
+from tests.fakes import (
+    FakePublisher,
+    FakeRuntime,
+    FakeSessions,
+    FakeSpeech,
+    FakeTools,
+    user,
+)
 
 
 class SlowProvider:
@@ -47,8 +54,7 @@ def make_executor(
 ) -> Executor:
     return Executor(
         provider,
-        cast(Any, tools),
-        cast(Any, runtime),
+        cast(Any, FakeSessions(tools, runtime)),
         cast(Any, speech),
         cast(Any, publisher),
         Settings(),

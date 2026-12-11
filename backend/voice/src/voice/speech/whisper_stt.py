@@ -15,20 +15,24 @@ class WhisperSTT:
         device: str,
         compute_type: str,
         download_root: Path,
+        workers: int,
+        cpu_threads: int,
     ) -> None:
         self._model = WhisperModel(
             model,
             device=device,
             compute_type=compute_type,
             download_root=str(download_root),
+            num_workers=workers,
+            cpu_threads=cpu_threads,
         )
         self._language = language
-        self._lock = asyncio.Lock()
+        self._slots = asyncio.Semaphore(workers)
 
     async def transcribe(self, pcm16: bytes, sample_rate: int) -> str:
         if sample_rate != EXPECTED_SAMPLE_RATE:
             raise ValueError(f"Expected {EXPECTED_SAMPLE_RATE} Hz audio, got {sample_rate}")
-        async with self._lock:
+        async with self._slots:
             return await asyncio.to_thread(self._run, pcm16)
 
     def _run(self, pcm16: bytes) -> str:

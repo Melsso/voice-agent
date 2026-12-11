@@ -7,10 +7,9 @@ from orchestrator.config import Settings
 from orchestrator.executor import Executor
 from orchestrator.history import HistoryStore
 from orchestrator.llm.factory import create_provider
-from orchestrator.mcp_client import ToolClient
 from orchestrator.publisher import EventPublisher
-from orchestrator.runtime_control import RuntimeControl
 from orchestrator.service import OrchestratorService
+from orchestrator.sessions import SessionRegistry
 from orchestrator.speech import SpeechSync
 
 logger = logging.getLogger(__name__)
@@ -18,27 +17,25 @@ logger = logging.getLogger(__name__)
 
 async def serve() -> None:
     settings = Settings()
-    redis = Redis.from_url(settings.redis_url, decode_responses=True)
-    tools = ToolClient(settings.mcp_url)
-    runtime = RuntimeControl(settings.mcp_url)
+    redis = Redis.from_url(
+        settings.redis_url,
+        socket_timeout=settings.redis_socket_timeout,
+        decode_responses=True,
+    )
+    sessions = SessionRegistry(redis)
     publisher = EventPublisher(redis)
     speech = SpeechSync(redis, publisher, settings.speech_wait_seconds)
     store = HistoryStore(redis, settings.history_max_messages)
-    executor = Executor(create_provider(settings), tools, runtime, speech, publisher, settings)
+    executor = Executor(create_provider(settings), sessions, speech, publisher, settings)
     service = OrchestratorService(redis, executor, store, publisher)
 
     logger.info("LLM provider: %s", settings.llm_provider)
 
     try:
-        try:
-            await tools.start()
-        except Exception:
-            logger.warning("MCP runtime not reachable yet, will connect on first run", exc_info=True)
         await service.serve()
     finally:
         await service.shutdown()
-        await tools.close()
-        await runtime.close()
+        await sessions.close_all()
         await redis.aclose()
 
 
