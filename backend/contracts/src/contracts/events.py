@@ -37,6 +37,11 @@ class RunStarted(EventBase):
     text: str
 
 
+class UserMessage(EventBase):
+    type: Literal["user_message"] = "user_message"
+    text: str
+
+
 class TextDelta(EventBase):
     type: Literal["text_delta"] = "text_delta"
     text: str
@@ -81,6 +86,7 @@ class ErrorEvent(EventBase):
 Event = Annotated[
     StateChanged
     | RunStarted
+    | UserMessage
     | TextDelta
     | Narration
     | SpeechBarrier

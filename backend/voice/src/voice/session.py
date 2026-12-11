@@ -12,21 +12,22 @@ from contracts import (
     PAYLOAD_FIELD,
     BarrierReached,
     Narration,
+    PauseRun,
     PlaybackStop,
-    PttEnd,
-    PttStart,
     RunFinished,
     RunStarted,
     RunState,
     RunStatus,
     Speak,
     SpeechBarrier,
-    StartRun,
+    SpeechEnd,
+    SpeechStart,
     StateChanged,
     TextDelta,
     Transcript,
     TtsFormat,
     TtsStop,
+    UserInput,
     VoiceError,
     event_adapter,
     events_stream,
@@ -42,6 +43,7 @@ from redis.asyncio import Redis
 from redis.exceptions import RedisError
 
 from voice.config import Settings
+from voice.filters import clean_transcript
 from voice.sentences import SentenceChunker, split_sentences
 from voice.speech.base import SpeechToText, TextToSpeech
 
@@ -142,11 +144,12 @@ class VoiceSession:
             return
 
         match control:
-            case PttStart():
-                await self._stop_speech()
+            case SpeechStart():
+                await self._stop_speech(mute=False)
                 self._audio = bytearray()
-            case PttEnd():
-                await self._finish_ptt()
+                await self._publish(PauseRun(session_id=self._session_id, reason="voice"))
+            case SpeechEnd():
+                await self._finish_speech()
             case PlaybackStop():
                 await self._stop_speech()
             case Speak(text=text):
@@ -154,39 +157,44 @@ class VoiceSession:
                 for sentence in split_sentences(text):
                     self._enqueue_text(sentence)
 
-    async def _finish_ptt(self) -> None:
+    async def _publish(self, command: PauseRun | UserInput) -> bool:
+        try:
+            await self._redis.xadd(
+                COMMANDS_STREAM, {PAYLOAD_FIELD: command.model_dump_json()}
+            )
+        except RedisError:
+            logger.exception("Failed to publish command")
+            await self._send_model(VoiceError(message="Could not reach the message bus"))
+            return False
+        return True
+
+    async def _finish_speech(self) -> None:
         audio, self._audio = self._audio, None
         if audio is None:
             return
 
         duration_ms = len(audio) / BYTES_PER_SECOND * 1000
         if duration_ms < self._settings.min_audio_ms:
-            await self._send_model(Transcript(text=""))
+            await self._submit("")
             return
 
         self._spawn(self._transcribe(bytes(audio)))
 
     async def _transcribe(self, audio: bytes) -> None:
+        text = ""
         try:
-            text = await self._stt.transcribe(audio, INPUT_SAMPLE_RATE)
+            text = clean_transcript(await self._stt.transcribe(audio, INPUT_SAMPLE_RATE))
         except Exception:
             logger.exception("Transcription failed")
             await self._send_model(VoiceError(message="Transcription failed"))
-            await self._send_model(Transcript(text=""))
-            return
+        await self._submit(text)
 
+    async def _submit(self, text: str) -> None:
         submitted = False
-        if text and self._settings.submit_transcripts:
-            command = StartRun(session_id=self._session_id, text=text)
-            try:
-                await self._redis.xadd(
-                    COMMANDS_STREAM, {PAYLOAD_FIELD: command.model_dump_json()}
-                )
-                submitted = True
-            except RedisError:
-                logger.exception("Failed to submit transcript")
-                await self._send_model(VoiceError(message="Could not reach the message bus"))
-
+        if self._settings.submit_transcripts:
+            submitted = await self._publish(
+                UserInput(session_id=self._session_id, text=text, source="voice")
+            )
         await self._send_model(Transcript(text=text, submitted=submitted))
 
     async def _latest_id(self, stream: str) -> str:
@@ -250,7 +258,10 @@ class VoiceSession:
                 self._enqueue_text(tail)
             self._speech.put_nowait(SpeechItem(self._epoch, token=event.token))
 
-        elif isinstance(event, StateChanged) and event.state == RunState.PAUSED:
+        elif isinstance(event, StateChanged) and event.state in (
+            RunState.PAUSED,
+            RunState.LISTENING,
+        ):
             self._chunker = SentenceChunker()
             await self._stop_speech(mute=False)
 

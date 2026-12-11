@@ -85,6 +85,18 @@ class FakeProvider:
             yield chunk
         yield TurnComplete(Message(role="assistant", text=final))
 
+    async def classify(self, *, system: str, prompt: str, choices: list[str]) -> str:
+        said = prompt.rsplit("User said:", 1)[-1].strip().lower()
+        if not any(c.isalpha() for c in said):
+            return "ignore"
+        if any(p in said for p in ("never mind", "nevermind", "cancel", "forget it", "abort")):
+            return "cancel"
+        if any(p in said for p in ("continue", "go ahead", "carry on", "resume", "keep going")):
+            return "resume"
+        if any(p in said for p in ("pause", "hold on", "wait", "stop")):
+            return "pause"
+        return "amend"
+
     @staticmethod
     async def _speak(text: str) -> AsyncIterator[TextChunk]:
         words = text.split(" ")

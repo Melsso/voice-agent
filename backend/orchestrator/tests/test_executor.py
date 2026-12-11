@@ -44,6 +44,9 @@ class SlowProvider:
             yield TextChunk(word)
         yield TurnComplete(Message(role="assistant", text="one two three "))
 
+    async def classify(self, *, system: str, prompt: str, choices: list[str]) -> str:
+        return choices[0]
+
 
 def make_executor(
     provider: LLMProvider,

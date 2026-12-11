@@ -10,7 +10,7 @@ from contracts import (
     CancelRun,
     PauseRun,
     ResumeRun,
-    StartRun,
+    UserInput,
     command_adapter,
 )
 
@@ -85,7 +85,7 @@ def test_browser_messages_become_commands() -> None:
     session = make_session(redis)
 
     async def scenario() -> None:
-        await session._handle_text(json.dumps({"type": "start_run", "text": "  open example.com "}))
+        await session._handle_text(json.dumps({"type": "user_input", "text": "  open example.com "}))
         await session._handle_text(json.dumps({"type": "pause_run"}))
         await session._handle_text(json.dumps({"type": "resume_run"}))
         await session._handle_text(json.dumps({"type": "cancel_run"}))
@@ -93,15 +93,17 @@ def test_browser_messages_become_commands() -> None:
     asyncio.run(scenario())
 
     commands = sent_commands(redis)
-    assert [type(c) for c in commands] == [StartRun, PauseRun, ResumeRun, CancelRun]
+    assert [type(c) for c in commands] == [UserInput, PauseRun, ResumeRun, CancelRun]
     assert commands[0].text == "open example.com"
+    assert commands[0].source == "text"
+    assert commands[1].reason == "user"
 
 
-def test_a_blank_start_run_is_ignored() -> None:
+def test_blank_user_input_is_ignored() -> None:
     redis = FakeRedis()
     session = make_session(redis)
 
-    asyncio.run(session._handle_text(json.dumps({"type": "start_run", "text": "   "})))
+    asyncio.run(session._handle_text(json.dumps({"type": "user_input", "text": "   "})))
 
     assert redis.added == []
 

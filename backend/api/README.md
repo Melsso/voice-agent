@@ -36,9 +36,9 @@ busy and can take it over; the first one closes on its next heartbeat.
 - GET /health/live
 - WS /ws?session={id} - the browser's single connection. Down: `session_status`
   messages, the most recent orchestrator events (replayed on connect), live
-  events from Redis, voice messages and TTS audio. Up: `start_run`,
+  events from Redis, voice messages and TTS audio. Up: `user_input`,
   `cancel_run`, `pause_run`, `resume_run`, `take_over`, voice control messages
-  (`ptt_start`, `ptt_end`, `playback_stop`, `speak`) and microphone audio as
+  (`speech_start`, `speech_end`, `playback_stop`, `speak`) and microphone audio as
   binary PCM16 frames. Close codes: 1000 taken over, 4001 session expired,
   4002 voice connection lost (the client should reconnect).
 - /browser/{session_id}/{path} - HTTP proxy to that session's noVNC service

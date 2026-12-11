@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     llm_model: str
     llm_max_tokens: int = 4096
     anthropic_api_key: SecretStr | None = Field(default=None)
+    interpreter_model: str = ""
 
     max_steps: int = 25
     tool_timeout_seconds: float = 120.0

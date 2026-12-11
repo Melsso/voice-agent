@@ -6,6 +6,7 @@ from redis.asyncio import Redis
 from orchestrator.config import Settings
 from orchestrator.executor import Executor
 from orchestrator.history import HistoryStore
+from orchestrator.interpreter import Interpreter
 from orchestrator.llm.factory import create_provider
 from orchestrator.publisher import EventPublisher
 from orchestrator.service import OrchestratorService
@@ -22,12 +23,13 @@ async def serve() -> None:
         socket_timeout=settings.redis_socket_timeout,
         decode_responses=True,
     )
+    provider = create_provider(settings)
     sessions = SessionRegistry(redis)
     publisher = EventPublisher(redis)
     speech = SpeechSync(redis, publisher, settings.speech_wait_seconds)
     store = HistoryStore(redis, settings.history_max_messages)
-    executor = Executor(create_provider(settings), sessions, speech, publisher, settings)
-    service = OrchestratorService(redis, executor, store, publisher)
+    executor = Executor(provider, sessions, speech, publisher, settings)
+    service = OrchestratorService(redis, executor, store, publisher, Interpreter(provider))
 
     logger.info("LLM provider: %s", settings.llm_provider)
 
