@@ -58,3 +58,7 @@ class LLMProvider(Protocol):
         Implementations must not issue parallel tool calls.
         """
         ...
+
+    async def classify(self, *, system: str, prompt: str, choices: list[str]) -> str:
+        """One-shot decision: return exactly one of `choices`."""
+        ...

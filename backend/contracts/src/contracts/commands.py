@@ -13,6 +13,14 @@ class StartRun(BaseModel):
     text: str
 
 
+class UserInput(BaseModel):
+    type: Literal["user_input"] = "user_input"
+    session_id: str = DEFAULT_SESSION_ID
+    run_id: str = Field(default_factory=lambda: uuid.uuid4().hex)
+    text: str
+    source: Literal["voice", "text"] = "text"
+
+
 class CancelRun(BaseModel):
     type: Literal["cancel_run"] = "cancel_run"
     session_id: str = DEFAULT_SESSION_ID
@@ -21,6 +29,7 @@ class CancelRun(BaseModel):
 class PauseRun(BaseModel):
     type: Literal["pause_run"] = "pause_run"
     session_id: str = DEFAULT_SESSION_ID
+    reason: Literal["user", "voice"] = "user"
 
 
 class ResumeRun(BaseModel):
@@ -29,6 +38,7 @@ class ResumeRun(BaseModel):
 
 
 Command = Annotated[
-    StartRun | CancelRun | PauseRun | ResumeRun, Field(discriminator="type")
+    StartRun | UserInput | CancelRun | PauseRun | ResumeRun,
+    Field(discriminator="type"),
 ]
 command_adapter: TypeAdapter[Command] = TypeAdapter(Command)

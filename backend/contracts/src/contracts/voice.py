@@ -5,12 +5,12 @@ from pydantic import BaseModel, Field, TypeAdapter
 INPUT_SAMPLE_RATE = 16_000
 
 
-class PttStart(BaseModel):
-    type: Literal["ptt_start"] = "ptt_start"
+class SpeechStart(BaseModel):
+    type: Literal["speech_start"] = "speech_start"
 
 
-class PttEnd(BaseModel):
-    type: Literal["ptt_end"] = "ptt_end"
+class SpeechEnd(BaseModel):
+    type: Literal["speech_end"] = "speech_end"
 
 
 class PlaybackStop(BaseModel):
@@ -18,14 +18,12 @@ class PlaybackStop(BaseModel):
 
 
 class Speak(BaseModel):
-    """Debug/utility: synthesize this text directly, bypassing the orchestrator."""
-
     type: Literal["speak"] = "speak"
     text: str = Field(min_length=1, max_length=2000)
 
 
 VoiceControl = Annotated[
-    PttStart | PttEnd | PlaybackStop | Speak, Field(discriminator="type")
+    SpeechStart | SpeechEnd | PlaybackStop | Speak, Field(discriminator="type")
 ]
 voice_control_adapter: TypeAdapter[VoiceControl] = TypeAdapter(VoiceControl)
 

@@ -39,10 +39,13 @@ def _to_api_message(message: Message) -> dict[str, Any]:
 
 
 class AnthropicProvider:
-    def __init__(self, api_key: str, model: str, max_tokens: int) -> None:
+    def __init__(
+        self, api_key: str, model: str, max_tokens: int, interpreter_model: str
+    ) -> None:
         self._client = AsyncAnthropic(api_key=api_key)
         self._model = model
         self._max_tokens = max_tokens
+        self._interpreter_model = interpreter_model
 
     async def stream(
         self,
@@ -80,3 +83,28 @@ class AnthropicProvider:
             if b.type == "tool_use"
         ]
         yield TurnComplete(Message(role="assistant", text=text, tool_calls=calls))
+
+    async def classify(self, *, system: str, prompt: str, choices: list[str]) -> str:
+        params: dict[str, Any] = {
+            "model": self._interpreter_model,
+            "max_tokens": 64,
+            "system": system,
+            "messages": [{"role": "user", "content": prompt}],
+            "tools": [
+                {
+                    "name": "decide",
+                    "description": "Report the classification of the user's message.",
+                    "input_schema": {
+                        "type": "object",
+                        "properties": {"intent": {"type": "string", "enum": choices}},
+                        "required": ["intent"],
+                    },
+                }
+            ],
+            "tool_choice": {"type": "tool", "name": "decide"},
+        }
+        response = await self._client.messages.create(**params)
+        for block in response.content:
+            if block.type == "tool_use":
+                return str(dict(block.input).get("intent", ""))
+        return ""

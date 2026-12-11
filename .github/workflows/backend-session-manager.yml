@@ -1,0 +1,32 @@
+name: backend / session manager
+
+on:
+  pull_request:
+    paths:
+      - backend/session_manager/**
+      - backend/contracts/**
+      - .github/workflows/backend-session-manager.yml
+      - .github/workflows/backend-reusable.yml
+  push:
+    branches: [main, dev]
+    paths:
+      - backend/session_manager/**
+      - backend/contracts/**
+      - .github/workflows/backend-session-manager.yml
+      - .github/workflows/backend-reusable.yml
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/backend-reusable.yml
+    with:
+      service: session_manager
+      tests: false
+      image-context: backend
+      image-dockerfile: session_manager/Dockerfile

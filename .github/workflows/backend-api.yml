@@ -1,0 +1,31 @@
+name: backend / api
+
+on:
+  pull_request:
+    paths:
+      - backend/api/**
+      - backend/contracts/**
+      - .github/workflows/backend-api.yml
+      - .github/workflows/backend-reusable.yml
+  push:
+    branches: [main, dev]
+    paths:
+      - backend/api/**
+      - backend/contracts/**
+      - .github/workflows/backend-api.yml
+      - .github/workflows/backend-reusable.yml
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/backend-reusable.yml
+    with:
+      service: api
+      image-context: backend
+      image-dockerfile: api/Dockerfile

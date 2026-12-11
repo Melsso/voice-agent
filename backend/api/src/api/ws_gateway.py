@@ -12,7 +12,7 @@ from contracts import (
     Command,
     PauseRun,
     ResumeRun,
-    StartRun,
+    UserInput,
     events_stream,
     range_entries,
     read_entries,
@@ -167,11 +167,11 @@ class ClientSession:
             return
 
         kind = data.get("type")
-        if kind == "start_run":
+        if kind == "user_input":
             text = str(data.get("text", "")).strip()
             if text:
                 await self._push_command(
-                    StartRun(session_id=self._session_id, text=text)
+                    UserInput(session_id=self._session_id, text=text, source="text")
                 )
         elif kind == "cancel_run":
             await self._push_command(CancelRun(session_id=self._session_id))

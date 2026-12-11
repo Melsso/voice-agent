@@ -18,7 +18,7 @@ from contracts import (
 )
 
 from orchestrator.config import Settings
-from orchestrator.control import RunControl
+from orchestrator.control import PauseReason, RunControl
 from orchestrator.llm.base import (
     LLMProvider,
     Message,
@@ -65,15 +65,28 @@ class Executor:
         self._publisher = publisher
         self._settings = settings
 
-    async def pause(self, *, session_id: str, run_id: str, control: RunControl) -> None:
+    async def pause(
+        self,
+        *,
+        session_id: str,
+        run_id: str,
+        control: RunControl,
+        reason: PauseReason = "user",
+    ) -> None:
         if control.paused:
+            if reason == "user" and control.pause_reason != "user":
+                control.pause_reason = "user"
+                await self._publisher.publish(
+                    StateChanged(session_id=session_id, run_id=run_id, state=RunState.PAUSED)
+                )
             return
-        control.pause()
+        control.pause(reason)
         handle = self._sessions.peek(session_id)
         if handle is not None:
             await handle.runtime.pause()
+        state = RunState.LISTENING if reason == "voice" else RunState.PAUSED
         await self._publisher.publish(
-            StateChanged(session_id=session_id, run_id=run_id, state=RunState.PAUSED)
+            StateChanged(session_id=session_id, run_id=run_id, state=state)
         )
 
     async def resume(self, *, session_id: str, run_id: str, control: RunControl) -> None:
@@ -84,7 +97,7 @@ class Executor:
             info = await handle.runtime.resume()
             if info.changed:
                 where = f" (now {info.url})" if info.url else ""
-                control.pending_note = (
+                control.add_note(
                     "[Note: while the run was paused, the active browser tab changed"
                     f"{where}. Check the page again before continuing.]"
                 )
@@ -136,6 +149,7 @@ class Executor:
                 steps += 1
                 results = []
                 if turn.text:
+                    control.remember(turn.text)
                     await self._speech.flush(session_id, run_id)
 
                 if not turn.tool_calls:

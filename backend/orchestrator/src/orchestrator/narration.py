@@ -62,6 +62,7 @@ class NarrationRelay:
         await self._publisher.publish(
             Narration(session_id=self._session_id, run_id=self._run_id, text=text)
         )
+        self._control.remember(text)
         if self._pacing:
             await self._runtime.ack(seq)
 

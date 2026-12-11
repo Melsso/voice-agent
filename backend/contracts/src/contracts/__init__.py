@@ -1,11 +1,10 @@
-"""Shared command and event models for the voice agent services."""
-
 from contracts.commands import (
     CancelRun,
     Command,
     PauseRun,
     ResumeRun,
     StartRun,
+    UserInput,
     command_adapter,
 )
 from contracts.events import (
@@ -22,6 +21,7 @@ from contracts.events import (
     TextDelta,
     ToolCalled,
     ToolResulted,
+    UserMessage,
     event_adapter,
 )
 from contracts.keys import (
@@ -55,9 +55,9 @@ from contracts.voice import (
     INPUT_SAMPLE_RATE,
     BarrierReached,
     PlaybackStop,
-    PttEnd,
-    PttStart,
     Speak,
+    SpeechEnd,
+    SpeechStart,
     Transcript,
     TtsFormat,
     TtsStop,
@@ -89,8 +89,6 @@ __all__ = [
     "Narration",
     "PauseRun",
     "PlaybackStop",
-    "PttEnd",
-    "PttStart",
     "ResumeRun",
     "RunFinished",
     "RunStarted",
@@ -100,6 +98,8 @@ __all__ = [
     "SessionState",
     "Speak",
     "SpeechBarrier",
+    "SpeechEnd",
+    "SpeechStart",
     "StartRun",
     "StateChanged",
     "StreamEntry",
@@ -109,6 +109,8 @@ __all__ = [
     "Transcript",
     "TtsFormat",
     "TtsStop",
+    "UserInput",
+    "UserMessage",
     "VoiceControl",
     "VoiceError",
     "command_adapter",

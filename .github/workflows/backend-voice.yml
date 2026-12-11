@@ -1,0 +1,31 @@
+name: backend / voice
+
+on:
+  pull_request:
+    paths:
+      - backend/voice/**
+      - backend/contracts/**
+      - .github/workflows/backend-voice.yml
+      - .github/workflows/backend-reusable.yml
+  push:
+    branches: [main, dev]
+    paths:
+      - backend/voice/**
+      - backend/contracts/**
+      - .github/workflows/backend-voice.yml
+      - .github/workflows/backend-reusable.yml
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/backend-reusable.yml
+    with:
+      service: voice
+      image-context: backend
+      image-dockerfile: voice/Dockerfile
