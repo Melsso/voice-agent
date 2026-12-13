@@ -1,1 +1,0 @@
-"""Browser automation runtime exposed as an MCP server."""
