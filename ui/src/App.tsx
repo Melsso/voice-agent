@@ -1,220 +1,165 @@
-import { useState } from "react";
-import { MessageSquare, X } from "lucide-react";
+import { useEffect, useState } from "react";
 
-import ChatBox from "./components/assistant/ChatBox";
-import ChatInput from "./components/assistant/ChatControls";
-import { useAssistant } from "./hooks/useAssistant";
-import { SESSION_ID } from "./lib/session";
-import type {
-  ConnectionStatus,
-  RunState,
-  SessionStatus,
-} from "./types/assistant";
+import Controls from "./components/Controls";
+import Gate, { Progress } from "./components/Gate";
+import Panel from "./components/Panel";
+import ScreenView from "./components/ScreenView";
+import { useAgent, type AgentView } from "./hooks/useAgent";
+import type { StateValue } from "./lib/protocol";
+import { FrameRenderer } from "./lib/screen";
 
-const RUN_LABELS: Record<RunState, string> = {
+const STATE_LABELS: Record<StateValue, string> = {
   idle: "Ready",
-  listening: "Listening…",
   thinking: "Thinking…",
   acting: "Working…",
   speaking: "Speaking…",
+  held: "On hold",
   paused: "Paused",
 };
 
-const SESSION_LABELS: Record<SessionStatus, string> = {
-  starting: "Starting browser…",
-  ready: "Ready",
-  busy: "In use in another tab",
-  taken: "Taken over",
-  unavailable: "Unavailable",
-};
-
-function statusLabel(
-  status: ConnectionStatus,
-  sessionStatus: SessionStatus,
-  talking: boolean,
-  transcribing: boolean,
-  runState: RunState,
-): string {
-  if (status === "idle") return "Press play to start";
-  if (status === "connecting") return "Connecting…";
-  if (status === "disconnected") return "Reconnecting…";
-  if (sessionStatus !== "ready") return SESSION_LABELS[sessionStatus];
-  if (talking) return "Listening…";
-  if (transcribing) return "Transcribing…";
-  return RUN_LABELS[runState];
+function statusLabel(view: AgentView): string {
+  switch (view.phase) {
+    case "idle":
+      return "Press play to start";
+    case "connecting":
+      return "Connecting…";
+    case "starting":
+      return "Starting the browser…";
+    case "ready":
+      return view.micPending
+        ? "Enabling the microphone…"
+        : STATE_LABELS[view.agentState];
+    case "ended":
+      return "Session ended";
+    case "disconnected":
+      return "Connection lost";
+  }
 }
 
-type NoticeProps = {
-  status: ConnectionStatus;
-  sessionStatus: SessionStatus;
-  message: string;
-  onTakeOver: () => void;
+function useTimer(running: boolean): number {
+  const [ms, setMs] = useState(0);
+  useEffect(() => {
+    if (!running) return;
+    const started = Date.now();
+    const id = window.setInterval(() => setMs(Date.now() - started), 250);
+    return () => {
+      window.clearInterval(id);
+      setMs(0);
+    };
+  }, [running]);
+  return ms;
+}
+
+function formatTime(ms: number): string {
+  const total = Math.floor(ms / 1000);
+  const minutes = String(Math.floor(total / 60)).padStart(2, "0");
+  const seconds = String(total % 60).padStart(2, "0");
+  return `${minutes}:${seconds}`;
+}
+
+function formatReturn(epochSeconds: number): string {
+  return new Date(epochSeconds * 1000).toLocaleString([], {
+    weekday: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+const LLM_OFF_REASON: Record<string, string> = {
+  visitor: "You have used your share of model calls for today.",
+  daily: "The demo's daily model budget is used up.",
+  total: "The demo's model budget is used up.",
 };
 
-function SessionNotice({
-  status,
-  sessionStatus,
-  message,
-  onTakeOver,
-}: NoticeProps) {
-  let text = "Starting your browser…";
-  let showTakeOver = false;
+function App() {
+  const [renderer] = useState(() => new FrameRenderer());
+  const agent = useAgent(renderer.push);
+  const live = agent.phase === "ready";
+  const ready = live && !agent.micPending;
+  const between =
+    agent.phase === "idle" ||
+    agent.phase === "ended" ||
+    agent.phase === "disconnected";
+  const sinceStart = useTimer(ready);
+  const elapsed = ready ? sinceStart + agent.elapsedMs : 0;
 
-  if (status === "idle") {
-    text = "Press play to start your browser.";
-  } else if (status !== "connected") {
-    text = "Connecting…";
-  } else if (sessionStatus === "unavailable") {
-    text = message || "No browser is available right now.";
-  } else if (sessionStatus === "busy") {
-    text = "This session is open in another tab.";
-    showTakeOver = true;
-  } else if (sessionStatus === "taken") {
-    text = "This session was taken over in another tab.";
-    showTakeOver = true;
+  function handleStop(): void {
+    agent.stop();
+    renderer.clear();
   }
 
   return (
-    <div className="w-full h-full flex flex-col items-center justify-center gap-4 text-sm text-gray-400">
-      <p>{text}</p>
-      {showTakeOver && (
-        <button
-          type="button"
-          onClick={onTakeOver}
-          className="rounded-xl bg-blue-600 px-4 py-2 text-white hover:bg-blue-500"
-        >
-          Take over
-        </button>
-      )}
-    </div>
-  );
-}
+    <div className="flex h-dvh flex-col gap-3 p-4">
+      <header className="flex items-center justify-between">
+        <h1 className="text-lg font-semibold">CRM voice agent</h1>
+        <div className="flex items-center gap-4 text-sm text-gray-400">
+          {live && (
+            <span className="text-xs text-gray-500" title="Speech engine">
+              {agent.voice ? "Voice on" : "Text only"}
+            </span>
+          )}
+          {live && agent.llm.mode === "scripted" && (
+            <span
+              className="rounded bg-amber-900/60 px-2 py-0.5 text-xs text-amber-300"
+              title={`${LLM_OFF_REASON[agent.llm.reason ?? ""] ?? "Limit reached."} Only the scripted model answers: it can create a contact or tell you what it did.`}
+            >
+              LLM OFF: limit reached
+              {agent.llm.resetsAt
+                ? `, back ${formatReturn(agent.llm.resetsAt)}`
+                : ""}
+            </span>
+          )}
+          <span
+            className="font-mono tabular-nums"
+            title="Session time and the session limit"
+          >
+            {formatTime(elapsed)} / {formatTime(agent.ttlS * 1000)}
+          </span>
+          <span role="status">{statusLabel(agent)}</span>
+        </div>
+      </header>
 
-function App() {
-  const assistant = useAssistant();
-  const [chatOpen, setChatOpen] = useState(false);
+      <div className="flex min-h-0 flex-1 gap-4">
+        <div className="relative min-h-0 min-w-0 flex-1">
+          <ScreenView renderer={renderer} visible={live} />
+        </div>
 
-  const ready =
-    assistant.status === "connected" && assistant.sessionStatus === "ready";
+        <Panel items={agent.items}>
+          {agent.error && (
+            <p className="px-4 pb-2 text-sm text-amber-400" role="alert">
+              {agent.error}
+            </p>
+          )}
+          <Controls
+            phase={agent.phase}
+            agentState={agent.agentState}
+            listening={agent.listening}
+            micSupported={agent.micSupported}
+            onPlay={agent.start}
+            onPause={agent.pause}
+            onResume={agent.resume}
+            onStop={handleStop}
+            onMic={agent.toggleMic}
+            onSend={agent.sendText}
+          />
+        </Panel>
+      </div>
 
-  const currentStatus = statusLabel(
-    assistant.status,
-    assistant.sessionStatus,
-    assistant.talking,
-    assistant.transcribing,
-    assistant.runState,
-  );
+      <p className="text-center text-xs text-gray-500">
+        Speak over the agent to interrupt it. Use headphones. The agent can make
+        mistakes, so check the saved record.
+      </p>
 
-  const controls = {
-    onSend: assistant.sendText,
-    onPlay: assistant.start,
-    onPause: assistant.pause,
-    onResume: assistant.resume,
-    onStop: assistant.stop,
-    running: assistant.running,
-    ready,
-    listening: assistant.talking,
-    paused: assistant.runState === "paused",
-    active: assistant.runState !== "idle",
-  };
-
-  return (
-    <div className="portrait-only-app relative flex flex-col lg:flex-row w-full h-dvh overflow-hidden text-white lg:p-15 lg:gap-15">
-      {/* Browser */}
-      <div className="absolute inset-x-0 top-0 bottom-[calc(60px+env(safe-area-inset-bottom))] min-w-0 min-h-0 overflow-hidden bg-gray-900 lg:relative lg:inset-auto lg:w-[70%] lg:h-full lg:flex-none lg:rounded-xl">
-        {ready ? (
-          <iframe
-            src={`/api/browser/${SESSION_ID}/`}
-            title="Browser"
-            className="block w-full h-full border-0"
+      {!ready &&
+        (between ? (
+          <Gate
+            view={agent}
+            onStart={agent.start}
+            onTakeOver={agent.takeOver}
           />
         ) : (
-          <SessionNotice
-            status={assistant.status}
-            sessionStatus={assistant.sessionStatus}
-            message={assistant.sessionMessage}
-            onTakeOver={assistant.takeOver}
-          />
-        )}
-      </div>
-
-      {/* Desktop chat */}
-      <div className="hidden lg:flex lg:w-[30%] lg:h-full lg:min-h-0 lg:flex-col bg-gray-900 rounded-xl">
-        <div className="h-16 shrink-0 flex items-center justify-between px-4 border-b border-gray-800">
-          <h2 className="font-semibold text-sm">Assistant</h2>
-          <span className="text-xs text-gray-500">{currentStatus}</span>
-        </div>
-
-        <ChatBox messages={assistant.messages} />
-
-        <ChatInput {...controls} mode="all" />
-      </div>
-
-      {/* Mobile status */}
-      <div className="absolute top-[calc(12px+env(safe-area-inset-top))] left-3 right-3 z-20 flex justify-center lg:hidden pointer-events-none">
-        <div className="max-w-full rounded-full bg-gray-950/90 border border-gray-700/80 shadow-lg px-4 py-2">
-          <span className="block text-xs text-gray-200 truncate">
-            {currentStatus}
-          </span>
-        </div>
-      </div>
-
-      {/* Mobile chat panel */}
-      <div
-        aria-hidden={!chatOpen}
-        className={`absolute z-30 left-3 right-3 top-[calc(56px+env(safe-area-inset-top))] bottom-[calc(68px+env(safe-area-inset-bottom))] flex flex-col overflow-hidden rounded-2xl border border-gray-700 bg-gray-900 shadow-2xl transition-all duration-300 lg:hidden ${
-          chatOpen
-            ? "translate-y-0 opacity-100 pointer-events-auto"
-            : "translate-y-6 opacity-0 pointer-events-none"
-        }`}
-      >
-        <div className="h-14 shrink-0 flex items-center justify-between px-4 border-b border-gray-800">
-          <h2 className="font-semibold text-sm">Assistant</h2>
-
-          <button
-            type="button"
-            onClick={() => setChatOpen(false)}
-            aria-label="Close chat"
-            className="w-9 h-9 flex items-center justify-center rounded-lg text-gray-400 hover:text-white hover:bg-gray-800"
-          >
-            <X size={19} />
-          </button>
-        </div>
-
-        <ChatBox messages={assistant.messages} />
-
-        <ChatInput {...controls} mode="input" />
-      </div>
-
-      {/* Mobile bottom controls */}
-      <div className="absolute z-20 bottom-0 left-0 right-0 flex items-center justify-center gap-3 px-4 pt-2 pb-[calc(8px+env(safe-area-inset-bottom))] bg-gray-950 border-t border-gray-700 shadow-[0_-8px_24px_rgba(0,0,0,0.35)] lg:hidden">
-        <button
-          type="button"
-          onClick={() => setChatOpen(!chatOpen)}
-          aria-label={chatOpen ? "Close chat" : "Open chat"}
-          title={chatOpen ? "Close chat" : "Open chat"}
-          className={`w-11 h-11 shrink-0 flex items-center justify-center rounded-xl border transition-colors ${
-            chatOpen
-              ? "bg-blue-600 border-blue-500 text-white"
-              : "bg-gray-800 border-gray-700 text-gray-300 hover:text-white"
-          }`}
-        >
-          {chatOpen ? <X size={20} /> : <MessageSquare size={20} />}
-        </button>
-
-        <ChatInput {...controls} mode="controls" />
-      </div>
-
-      <div className="orientation-lock" role="status">
-        <div className="text-center px-8">
-          <p className="text-lg font-semibold text-white">
-            Portrait mode required
-          </p>
-          <p className="mt-2 text-sm text-gray-400">
-            Rotate your phone back to portrait to use the browser.
-          </p>
-        </div>
-      </div>
+          <Progress view={agent} />
+        ))}
     </div>
   );
 }

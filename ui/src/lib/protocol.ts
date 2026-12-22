@@ -1,38 +1,74 @@
-import type { RunState, SessionStatus } from "../types/assistant";
+export const MAX_TEXT_CHARS = 500;
 
-export type RunStatus = "completed" | "cancelled" | "failed" | "max_steps";
+export type SessionStatusValue = "starting" | "ready" | "ended";
+
+export type StateValue =
+  "idle" | "thinking" | "acting" | "speaking" | "held" | "paused";
+
+export type EffectValue = "observe" | "edit" | "commit" | "destructive";
+export type ActionStatus = "started" | "done" | "aborted" | "error";
 
 export type ServerMessage =
-  | { type: "session_status"; status: SessionStatus; message?: string }
-  | { type: "state_changed"; run_id: string | null; state: RunState }
-  | { type: "run_started"; run_id: string | null; text: string }
-  | { type: "user_message"; run_id: string | null; text: string }
-  | { type: "text_delta"; run_id: string | null; text: string }
-  | { type: "narration"; run_id: string | null; text: string }
-  | { type: "speech_barrier"; run_id: string | null; token: string }
   | {
-      type: "tool_called";
-      run_id: string | null;
-      call_id: string;
-      name: string;
-      arguments: Record<string, unknown>;
+      type: "session_status";
+      status: SessionStatusValue;
+      message?: string;
+      voice?: boolean;
+      elapsed_s?: number;
+      ttl_s?: number;
+    }
+  | { type: "state"; value: StateValue }
+  | { type: "transcript"; text: string }
+  | { type: "agent_text"; delta: string; turn: number }
+  | {
+      type: "speak";
+      id: string;
+      text: string;
+      audio?: string;
+      rate?: number;
+    }
+  | { type: "speak_stop" }
+  | {
+      type: "action";
+      id: string;
+      tool: string;
+      args: Record<string, unknown>;
+      effect: EffectValue;
+      status: ActionStatus;
+      summary?: string;
+      ms?: number;
+      confirm_ms?: number;
     }
   | {
-      type: "tool_result";
-      run_id: string | null;
-      call_id: string;
-      name: string;
-      content: string;
-      is_error: boolean;
+      type: "llm_status";
+      mode: "live" | "scripted";
+      reason?: string;
+      resets_at?: number;
     }
-  | {
-      type: "run_finished";
-      run_id: string | null;
-      status: RunStatus;
-      message: string | null;
+  | { type: "history"; messages: ServerMessage[] }
+  | { type: "error"; message: string };
+
+export type ClientMessage =
+  | { type: "speech_start" }
+  | { type: "speech_end" }
+  | { type: "speak_done"; id: string }
+  | { type: "user_input"; text: string }
+  | { type: "pause" }
+  | { type: "resume" }
+  | { type: "stop" };
+
+export function parseServerMessage(raw: string): ServerMessage | null {
+  try {
+    const data: unknown = JSON.parse(raw);
+    if (
+      typeof data === "object" &&
+      data !== null &&
+      typeof (data as { type?: unknown }).type === "string"
+    ) {
+      return data as ServerMessage;
     }
-  | { type: "error"; message: string }
-  | { type: "tts_format"; sample_rate: number }
-  | { type: "tts_stop" }
-  | { type: "transcript"; text: string; submitted: boolean }
-  | { type: "voice_error"; message: string };
+  } catch {
+    return null;
+  }
+  return null;
+}
