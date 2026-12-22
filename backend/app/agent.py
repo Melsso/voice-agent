@@ -236,6 +236,7 @@ class Narrator:
         self._idle.set()
         self._worker: asyncio.Task[None] | None = None
         self._background: set[asyncio.Task[None]] = set()
+        self._closed = False
 
     @property
     def busy(self) -> bool:
@@ -266,6 +267,7 @@ class Narrator:
             self._spawn(self._send_stop())
 
     async def close(self) -> None:
+        self._closed = True
         worker, self._worker = self._worker, None
         if worker is not None:
             worker.cancel()
@@ -286,7 +288,7 @@ class Narrator:
             self._idle.set()
 
     async def _run(self) -> None:
-        while True:
+        while not self._closed:
             ticket = await self._queue.get()
             if ticket.finished.is_set():
                 continue
