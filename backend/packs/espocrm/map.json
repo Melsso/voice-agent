@@ -1,0 +1,3889 @@
+{
+  "source": "https://demo.us.espocrm.com/",
+  "crawled_at": "2026-12-21",
+  "nav": [
+    {
+      "label": "Home",
+      "route": "#"
+    },
+    {
+      "label": "Accounts",
+      "route": "#Account"
+    },
+    {
+      "label": "Contacts",
+      "route": "#Contact"
+    },
+    {
+      "label": "Leads",
+      "route": "#Lead"
+    },
+    {
+      "label": "Opportunities",
+      "route": "#Opportunity"
+    },
+    {
+      "label": "Emails",
+      "route": "#Email"
+    },
+    {
+      "label": "Calendar",
+      "route": "#Calendar"
+    },
+    {
+      "label": "Meetings",
+      "route": "#Meeting"
+    },
+    {
+      "label": "Calls",
+      "route": "#Call"
+    },
+    {
+      "label": "Tasks",
+      "route": "#Task"
+    },
+    {
+      "label": "Cases",
+      "route": "#Case"
+    },
+    {
+      "label": "Knowledge Base",
+      "route": "#KnowledgeBaseArticle"
+    },
+    {
+      "label": "Documents",
+      "route": "#Document"
+    },
+    {
+      "label": "Products",
+      "route": "#Product"
+    },
+    {
+      "label": "Quotes",
+      "route": "#Quote"
+    },
+    {
+      "label": "Sales Orders",
+      "route": "#SalesOrder"
+    },
+    {
+      "label": "Invoices",
+      "route": "#Invoice"
+    },
+    {
+      "label": "Delivery Orders",
+      "route": "#DeliveryOrder"
+    },
+    {
+      "label": "Return Orders",
+      "route": "#ReturnOrder"
+    },
+    {
+      "label": "Credit Notes",
+      "route": "#CreditNote"
+    },
+    {
+      "label": "Suppliers",
+      "route": "#Supplier"
+    },
+    {
+      "label": "Purchase Orders",
+      "route": "#PurchaseOrder"
+    },
+    {
+      "label": "Receipt Orders",
+      "route": "#ReceiptOrder"
+    },
+    {
+      "label": "Bills",
+      "route": "#SupplierBill"
+    },
+    {
+      "label": "Bill Credits",
+      "route": "#SupplierCredit"
+    },
+    {
+      "label": "Payments",
+      "route": "#PaymentEntry"
+    },
+    {
+      "label": "Payment Requests",
+      "route": "#PaymentRequest"
+    },
+    {
+      "label": "Subscription",
+      "route": "#Subscription"
+    },
+    {
+      "label": "Transfer Orders",
+      "route": "#TransferOrder"
+    },
+    {
+      "label": "Inventory Adjustments",
+      "route": "#InventoryAdjustment"
+    },
+    {
+      "label": "Warehouses",
+      "route": "#Warehouse"
+    },
+    {
+      "label": "Inventory Numbers",
+      "route": "#InventoryNumber"
+    },
+    {
+      "label": "Inventory Transactions",
+      "route": "#InventoryTransaction"
+    },
+    {
+      "label": "Campaigns",
+      "route": "#Campaign"
+    },
+    {
+      "label": "Target Lists",
+      "route": "#TargetList"
+    },
+    {
+      "label": "Reports",
+      "route": "#Report"
+    },
+    {
+      "label": "Projects",
+      "route": "#Project"
+    },
+    {
+      "label": "Project Tasks",
+      "route": "#ProjectTask"
+    },
+    {
+      "label": "Users",
+      "route": "#User"
+    },
+    {
+      "label": "Teams",
+      "route": "#Team"
+    },
+    {
+      "label": "Stream",
+      "route": "#Stream"
+    },
+    {
+      "label": "Global Stream",
+      "route": "#GlobalStream"
+    },
+    {
+      "label": "Working Time Calendars",
+      "route": "#WorkingTimeCalendar"
+    },
+    {
+      "label": "Workflows",
+      "route": "#Workflow"
+    },
+    {
+      "label": "Flowcharts",
+      "route": "#BpmnFlowchart"
+    },
+    {
+      "label": "Processes",
+      "route": "#BpmnProcess"
+    },
+    {
+      "label": "Account",
+      "route": "#Account/create"
+    },
+    {
+      "label": "Contact",
+      "route": "#Contact/create"
+    },
+    {
+      "label": "Lead",
+      "route": "#Lead/create"
+    },
+    {
+      "label": "Opportunity",
+      "route": "#Opportunity/create"
+    },
+    {
+      "label": "Meeting",
+      "route": "#Meeting/create"
+    },
+    {
+      "label": "Call",
+      "route": "#Call/create"
+    },
+    {
+      "label": "Task",
+      "route": "#Task/create"
+    },
+    {
+      "label": "Case",
+      "route": "#Case/create"
+    },
+    {
+      "label": "Email",
+      "route": "#Email/create"
+    },
+    {
+      "label": "Project Task",
+      "route": "#ProjectTask/create"
+    },
+    {
+      "label": "Jack Adams",
+      "route": "#User/view/1"
+    },
+    {
+      "label": "Administration",
+      "route": "#Admin"
+    },
+    {
+      "label": "Preferences",
+      "route": "#Preferences"
+    },
+    {
+      "label": "About",
+      "route": "#About"
+    }
+  ],
+  "entities": [
+    {
+      "route": "#Account",
+      "label": "Accounts",
+      "columns": [
+        "Name",
+        "Industry",
+        "Type",
+        "Country"
+      ],
+      "actions": [
+        "Create Account"
+      ],
+      "filters": [
+        "Assigned User",
+        "Teams",
+        "Created At",
+        "Created By",
+        "Modified At",
+        "Type",
+        "Industry",
+        "Description",
+        "Email",
+        "Phone",
+        "Target Lists",
+        "Country",
+        "Billing Address",
+        "Shipping Address",
+        "Website"
+      ],
+      "presets": [
+        "All",
+        "Starred",
+        "Recently Created",
+        "Remove Filter",
+        "Save Filter"
+      ],
+      "create": {
+        "route": "#Account/create",
+        "fields": [
+          {
+            "name": "name",
+            "label": "Name",
+            "required": true,
+            "kind": "text",
+            "options": []
+          },
+          {
+            "name": "website",
+            "label": "Website",
+            "required": false,
+            "kind": "text",
+            "options": []
+          },
+          {
+            "name": "emailAddress",
+            "label": "Email",
+            "required": false,
+            "kind": "email",
+            "options": []
+          },
+          {
+            "name": "phoneNumber",
+            "label": "Phone",
+            "required": false,
+            "kind": "composite",
+            "options": [
+              "Office",
+              "Mobile",
+              "Fax",
+              "Other"
+            ]
+          },
+          {
+            "name": "billingAddress",
+            "label": "Billing Address",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "shippingAddress",
+            "label": "Shipping Address",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "type",
+            "label": "Type",
+            "required": false,
+            "kind": "dropdown",
+            "options": []
+          },
+          {
+            "name": "industry",
+            "label": "Industry",
+            "required": false,
+            "kind": "dropdown",
+            "options": []
+          },
+          {
+            "name": "description",
+            "label": "Description",
+            "required": false,
+            "kind": "textarea",
+            "options": []
+          },
+          {
+            "name": "assignedUser",
+            "label": "Assigned User",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "teams",
+            "label": "Teams",
+            "required": false,
+            "kind": "link",
+            "options": []
+          }
+        ]
+      },
+      "record": {
+        "buttons": [
+          "Edit"
+        ],
+        "panels": [
+          "Details",
+          "Contacts",
+          "Opportunities",
+          "Documents",
+          "Activities",
+          "History",
+          "Tasks"
+        ],
+        "menu": [
+          "Remove",
+          "Duplicate",
+          "View Personal Data",
+          "View Followers",
+          "View Audit Log",
+          "View User Access",
+          "Lock"
+        ]
+      }
+    },
+    {
+      "route": "#Contact",
+      "label": "Contacts",
+      "columns": [
+        "Name",
+        "Account",
+        "Email",
+        "Phone"
+      ],
+      "actions": [
+        "Create Contact"
+      ],
+      "filters": [
+        "Assigned User",
+        "Teams",
+        "Created At",
+        "Created By",
+        "Modified At",
+        "Stream Updated At",
+        "Accounts",
+        "Address",
+        "Email",
+        "Phone",
+        "Account Title",
+        "Target Lists",
+        "Campaign"
+      ],
+      "presets": [
+        "All",
+        "Starred",
+        "Portal Users",
+        "Remove Filter",
+        "Save Filter"
+      ],
+      "create": {
+        "route": "#Contact/create",
+        "fields": [
+          {
+            "name": "name",
+            "label": "Name",
+            "required": true,
+            "kind": "composite",
+            "options": [
+              "Mr.",
+              "Ms.",
+              "Mrs.",
+              "Dr."
+            ]
+          },
+          {
+            "name": "accounts",
+            "label": "Accounts",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "emailAddress",
+            "label": "Email",
+            "required": false,
+            "kind": "email",
+            "options": []
+          },
+          {
+            "name": "phoneNumber",
+            "label": "Phone",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "address",
+            "label": "Address",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "birthday",
+            "label": "Birthday",
+            "required": false,
+            "kind": "date",
+            "options": []
+          },
+          {
+            "name": "description",
+            "label": "Description",
+            "required": false,
+            "kind": "textarea",
+            "options": []
+          },
+          {
+            "name": "assignedUser",
+            "label": "Assigned User",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "teams",
+            "label": "Teams",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "portalUser",
+            "label": "Portal User",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          }
+        ]
+      },
+      "record": {
+        "buttons": [
+          "Edit"
+        ],
+        "panels": [
+          "Overview",
+          "Opportunities",
+          "Target Lists",
+          "Activities",
+          "History",
+          "Tasks"
+        ],
+        "menu": [
+          "Remove",
+          "Duplicate",
+          "View Personal Data",
+          "View Followers",
+          "View User Access"
+        ]
+      }
+    },
+    {
+      "route": "#Lead",
+      "label": "Leads",
+      "columns": [
+        "Name",
+        "Status",
+        "Email",
+        "Phone",
+        "Assigned User"
+      ],
+      "actions": [
+        "Create Lead"
+      ],
+      "filters": [
+        "Assigned User",
+        "Teams",
+        "Created At",
+        "Created By",
+        "Modified At",
+        "Stream Updated At",
+        "Address",
+        "Account Name",
+        "Campaign",
+        "Email",
+        "Phone",
+        "Status",
+        "Source",
+        "Opportunity Amount (converted)",
+        "Industry",
+        "Target Lists",
+        "Account"
+      ],
+      "presets": [
+        "All",
+        "Open",
+        "Converted",
+        "Remove Filter",
+        "Save Filter"
+      ],
+      "create": {
+        "route": "#Lead/create",
+        "fields": [
+          {
+            "name": "name",
+            "label": "Name",
+            "required": true,
+            "kind": "composite",
+            "options": [
+              "Mr.",
+              "Ms.",
+              "Mrs.",
+              "Dr."
+            ]
+          },
+          {
+            "name": "accountName",
+            "label": "Account Name",
+            "required": false,
+            "kind": "text",
+            "options": []
+          },
+          {
+            "name": "emailAddress",
+            "label": "Email",
+            "required": false,
+            "kind": "email",
+            "options": []
+          },
+          {
+            "name": "phoneNumber",
+            "label": "Phone",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "title",
+            "label": "Title",
+            "required": false,
+            "kind": "text",
+            "options": []
+          },
+          {
+            "name": "website",
+            "label": "Website",
+            "required": false,
+            "kind": "text",
+            "options": []
+          },
+          {
+            "name": "address",
+            "label": "Address",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "status",
+            "label": "Status",
+            "required": false,
+            "kind": "dropdown",
+            "options": []
+          },
+          {
+            "name": "source",
+            "label": "Source",
+            "required": false,
+            "kind": "dropdown",
+            "options": []
+          },
+          {
+            "name": "opportunityAmount",
+            "label": "Opportunity Amount",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "campaign",
+            "label": "Campaign",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "industry",
+            "label": "Industry",
+            "required": false,
+            "kind": "dropdown",
+            "options": []
+          },
+          {
+            "name": "description",
+            "label": "Description",
+            "required": false,
+            "kind": "textarea",
+            "options": []
+          },
+          {
+            "name": "assignedUser",
+            "label": "Assigned User",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "teams",
+            "label": "Teams",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "convertedAt",
+            "label": "Converted At",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "createdAccount",
+            "label": "Account",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "createdContact",
+            "label": "Contact",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "createdOpportunity",
+            "label": "Opportunity",
+            "required": false,
+            "kind": "link",
+            "options": []
+          }
+        ]
+      },
+      "record": {
+        "buttons": [
+          "Edit"
+        ],
+        "panels": [
+          "Overview",
+          "Details",
+          "Stream",
+          "Target Lists",
+          "Activities",
+          "History",
+          "Tasks"
+        ],
+        "menu": [
+          "Remove",
+          "Duplicate",
+          "View Personal Data",
+          "View Followers",
+          "View Audit Log",
+          "View User Access",
+          "Convert Currency"
+        ]
+      }
+    },
+    {
+      "route": "#Opportunity",
+      "label": "Opportunities",
+      "columns": [
+        "Prospecting",
+        "Qualification",
+        "Proposal",
+        "Negotiation",
+        "Closed Won"
+      ],
+      "actions": [
+        "Create Opportunity"
+      ],
+      "filters": [
+        "Assigned User",
+        "Teams",
+        "Created At",
+        "Created By",
+        "Modified At",
+        "Stream Updated At",
+        "Account",
+        "Amount (converted)",
+        "Amount Weighted",
+        "Campaign",
+        "Close Date",
+        "Contacts",
+        "Lead Source",
+        "Probability, %",
+        "Stage",
+        "Description"
+      ],
+      "presets": [
+        "All",
+        "Open",
+        "Won",
+        "Remove Filter",
+        "Save Filter"
+      ],
+      "create": {
+        "route": "#Opportunity/create",
+        "fields": [
+          {
+            "name": "name",
+            "label": "Name",
+            "required": true,
+            "kind": "text",
+            "options": []
+          },
+          {
+            "name": "account",
+            "label": "Account",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "stage",
+            "label": "Stage",
+            "required": false,
+            "kind": "dropdown",
+            "options": [
+              "Prospecting",
+              "Qualification",
+              "Proposal",
+              "Negotiation",
+              "Closed Won",
+              "Closed Lost"
+            ]
+          },
+          {
+            "name": "amount",
+            "label": "Amount",
+            "required": true,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "probability",
+            "label": "Probability, %",
+            "required": false,
+            "kind": "text",
+            "options": []
+          },
+          {
+            "name": "closeDate",
+            "label": "Close Date",
+            "required": true,
+            "kind": "date",
+            "options": []
+          },
+          {
+            "name": "contacts",
+            "label": "Contacts",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "leadSource",
+            "label": "Lead Source",
+            "required": false,
+            "kind": "dropdown",
+            "options": []
+          },
+          {
+            "name": "description",
+            "label": "Description",
+            "required": false,
+            "kind": "textarea",
+            "options": []
+          },
+          {
+            "name": "assignedUser",
+            "label": "Assigned User",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "teams",
+            "label": "Teams",
+            "required": false,
+            "kind": "link",
+            "options": []
+          }
+        ]
+      },
+      "record": {
+        "buttons": [
+          "Edit"
+        ],
+        "panels": [
+          "Items",
+          "Stream",
+          "Documents",
+          "Quotes",
+          "Activities",
+          "History",
+          "Tasks"
+        ],
+        "menu": [
+          "Remove",
+          "Duplicate",
+          "View Followers",
+          "View Audit Log",
+          "View User Access",
+          "Convert Currency"
+        ]
+      }
+    },
+    {
+      "route": "#Email",
+      "label": "Emails",
+      "columns": [],
+      "actions": [
+        "Compose"
+      ],
+      "filters": [
+        "Account",
+        "Date Sent",
+        "Email Address",
+        "From",
+        "To",
+        "Is Not Read",
+        "Is Not Replied",
+        "Status",
+        "Parent",
+        "Teams",
+        "Sent By",
+        "Users",
+        "Created At",
+        "Has Attachment",
+        "Name (Subject)",
+        "Body",
+        "Body (Plain)",
+        "Is Auto-Reply",
+        "Group Accounts",
+        "Personal Accounts"
+      ],
+      "presets": [],
+      "create": {
+        "route": "#Email/create",
+        "fields": [
+          {
+            "name": "dateSent",
+            "label": "Date Sent",
+            "required": false,
+            "kind": "date",
+            "options": []
+          },
+          {
+            "name": "from",
+            "label": "From",
+            "required": true,
+            "kind": "text",
+            "options": []
+          },
+          {
+            "name": "parent",
+            "label": "Parent",
+            "required": false,
+            "kind": "link",
+            "options": [
+              "Account",
+              "Lead",
+              "Contact",
+              "Opportunity",
+              "Case",
+              "Project"
+            ]
+          },
+          {
+            "name": "to",
+            "label": "To",
+            "required": true,
+            "kind": "email",
+            "options": []
+          },
+          {
+            "name": "cc",
+            "label": "CC",
+            "required": false,
+            "kind": "email",
+            "options": []
+          },
+          {
+            "name": "bcc",
+            "label": "BCC",
+            "required": false,
+            "kind": "email",
+            "options": []
+          },
+          {
+            "name": "subject",
+            "label": "Subject",
+            "required": true,
+            "kind": "text",
+            "options": []
+          },
+          {
+            "name": "body",
+            "label": "Body",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "attachments",
+            "label": "Attachments",
+            "required": false,
+            "kind": "file",
+            "options": []
+          },
+          {
+            "name": "isHtml",
+            "label": "HTML",
+            "required": false,
+            "kind": "checkbox",
+            "options": []
+          },
+          {
+            "name": "teams",
+            "label": "Teams",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "status",
+            "label": "Status",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "folderString",
+            "label": "Folder",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "replied",
+            "label": "Replied",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "replies",
+            "label": "Replies",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "tasks",
+            "label": "Tasks",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "sendAt",
+            "label": "Send At",
+            "required": false,
+            "kind": "date",
+            "options": []
+          },
+          {
+            "name": "complexCreated",
+            "label": "Created",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "complexModified",
+            "label": "Modified",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "isAutoReply",
+            "label": "Is Auto-Reply",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          }
+        ]
+      },
+      "record": null
+    },
+    {
+      "route": "#Meeting",
+      "label": "Meetings",
+      "columns": [
+        "Name",
+        "Status",
+        "Parent",
+        "Date Start",
+        "Assigned User"
+      ],
+      "actions": [
+        "Create Meeting"
+      ],
+      "filters": [
+        "Assigned User",
+        "Teams",
+        "Created At",
+        "Created By",
+        "Modified At",
+        "Account",
+        "Date Start",
+        "Status",
+        "Parent",
+        "Users",
+        "Contacts",
+        "Leads"
+      ],
+      "presets": [
+        "All",
+        "Planned",
+        "Held",
+        "Today's",
+        "Remove Filter",
+        "Save Filter"
+      ],
+      "create": {
+        "route": "#Meeting/create",
+        "fields": [
+          {
+            "name": "name",
+            "label": "Name",
+            "required": true,
+            "kind": "text",
+            "options": []
+          },
+          {
+            "name": "parent",
+            "label": "Parent",
+            "required": false,
+            "kind": "link",
+            "options": [
+              "Account",
+              "Lead",
+              "Contact",
+              "Opportunity",
+              "Case",
+              "Project"
+            ]
+          },
+          {
+            "name": "status",
+            "label": "Status",
+            "required": false,
+            "kind": "dropdown",
+            "options": []
+          },
+          {
+            "name": "dateStart",
+            "label": "Date Start",
+            "required": true,
+            "kind": "date",
+            "options": []
+          },
+          {
+            "name": "dateEnd",
+            "label": "Date End",
+            "required": true,
+            "kind": "date",
+            "options": []
+          },
+          {
+            "name": "duration",
+            "label": "Duration",
+            "required": false,
+            "kind": "dropdown",
+            "options": []
+          },
+          {
+            "name": "reminders",
+            "label": "Reminders",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "description",
+            "label": "Description",
+            "required": false,
+            "kind": "textarea",
+            "options": []
+          },
+          {
+            "name": "assignedUser",
+            "label": "Assigned User",
+            "required": true,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "teams",
+            "label": "Teams",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "externalService",
+            "label": "Online Location",
+            "required": false,
+            "kind": "dropdown",
+            "options": []
+          },
+          {
+            "name": "users",
+            "label": "Users",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "contacts",
+            "label": "Contacts",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "leads",
+            "label": "Leads",
+            "required": false,
+            "kind": "link",
+            "options": []
+          }
+        ]
+      },
+      "record": {
+        "buttons": [
+          "Edit"
+        ],
+        "panels": [
+          "Scheduler",
+          "Stream",
+          "Attendees"
+        ],
+        "menu": [
+          "Remove",
+          "Duplicate",
+          "View Followers",
+          "View Audit Log",
+          "View User Access",
+          "Set Held",
+          "Set Not Held"
+        ]
+      }
+    },
+    {
+      "route": "#Call",
+      "label": "Calls",
+      "columns": [
+        "Name",
+        "Status",
+        "Parent",
+        "Date Start",
+        "Assigned User"
+      ],
+      "actions": [
+        "Create Call"
+      ],
+      "filters": [
+        "Assigned User",
+        "Teams",
+        "Created At",
+        "Created By",
+        "Modified At",
+        "Account",
+        "Date Start",
+        "Direction",
+        "Status",
+        "Parent",
+        "Users",
+        "Contacts",
+        "Leads"
+      ],
+      "presets": [
+        "All",
+        "Planned",
+        "Held",
+        "Today's",
+        "Remove Filter",
+        "Save Filter"
+      ],
+      "create": {
+        "route": "#Call/create",
+        "fields": [
+          {
+            "name": "name",
+            "label": "Name",
+            "required": true,
+            "kind": "text",
+            "options": []
+          },
+          {
+            "name": "parent",
+            "label": "Parent",
+            "required": false,
+            "kind": "link",
+            "options": [
+              "Account",
+              "Lead",
+              "Contact",
+              "Opportunity",
+              "Case",
+              "Project"
+            ]
+          },
+          {
+            "name": "status",
+            "label": "Status",
+            "required": false,
+            "kind": "dropdown",
+            "options": []
+          },
+          {
+            "name": "direction",
+            "label": "Direction",
+            "required": false,
+            "kind": "dropdown",
+            "options": []
+          },
+          {
+            "name": "dateStart",
+            "label": "Date Start",
+            "required": true,
+            "kind": "date",
+            "options": []
+          },
+          {
+            "name": "dateEnd",
+            "label": "Date End",
+            "required": true,
+            "kind": "date",
+            "options": []
+          },
+          {
+            "name": "duration",
+            "label": "Duration",
+            "required": false,
+            "kind": "dropdown",
+            "options": []
+          },
+          {
+            "name": "reminders",
+            "label": "Reminders",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "description",
+            "label": "Description",
+            "required": false,
+            "kind": "textarea",
+            "options": []
+          },
+          {
+            "name": "assignedUser",
+            "label": "Assigned User",
+            "required": true,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "teams",
+            "label": "Teams",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "users",
+            "label": "Users",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "contacts",
+            "label": "Contacts",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "leads",
+            "label": "Leads",
+            "required": false,
+            "kind": "link",
+            "options": []
+          }
+        ]
+      },
+      "record": {
+        "buttons": [
+          "Edit"
+        ],
+        "panels": [
+          "Scheduler",
+          "Attendees"
+        ],
+        "menu": [
+          "Remove",
+          "Duplicate",
+          "View Audit Log",
+          "View User Access",
+          "Set Held",
+          "Set Not Held"
+        ]
+      }
+    },
+    {
+      "route": "#Task",
+      "label": "Tasks",
+      "columns": [
+        "Name",
+        "Status",
+        "Priority",
+        "Date Due",
+        "Assigned User"
+      ],
+      "actions": [
+        "Create Task"
+      ],
+      "filters": [
+        "Assigned User",
+        "Teams",
+        "Collaborators",
+        "Status",
+        "Priority",
+        "Parent",
+        "Account",
+        "Date Start",
+        "Date Due",
+        "Date Completed",
+        "Created At",
+        "Created By",
+        "Modified At"
+      ],
+      "presets": [
+        "All",
+        "Open",
+        "Completed",
+        "Today's",
+        "Overdue",
+        "Deferred",
+        "Remove Filter",
+        "Save Filter"
+      ],
+      "create": {
+        "route": "#Task/create",
+        "fields": [
+          {
+            "name": "name",
+            "label": "Name",
+            "required": true,
+            "kind": "text",
+            "options": []
+          },
+          {
+            "name": "parent",
+            "label": "Parent",
+            "required": false,
+            "kind": "link",
+            "options": [
+              "Account",
+              "Contact",
+              "Lead",
+              "Opportunity",
+              "Case"
+            ]
+          },
+          {
+            "name": "status",
+            "label": "Status",
+            "required": false,
+            "kind": "dropdown",
+            "options": []
+          },
+          {
+            "name": "priority",
+            "label": "Priority",
+            "required": false,
+            "kind": "dropdown",
+            "options": []
+          },
+          {
+            "name": "dateStart",
+            "label": "Date Start",
+            "required": false,
+            "kind": "date",
+            "options": []
+          },
+          {
+            "name": "dateCompleted",
+            "label": "Date Completed",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "dateEnd",
+            "label": "Date Due",
+            "required": false,
+            "kind": "date",
+            "options": []
+          },
+          {
+            "name": "reminders",
+            "label": "Reminders",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "description",
+            "label": "Description",
+            "required": false,
+            "kind": "textarea",
+            "options": []
+          },
+          {
+            "name": "attachments",
+            "label": "Attachments",
+            "required": false,
+            "kind": "file",
+            "options": []
+          },
+          {
+            "name": "assignedUser",
+            "label": "Assigned User",
+            "required": true,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "teams",
+            "label": "Teams",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "collaborators",
+            "label": "Collaborators",
+            "required": false,
+            "kind": "link",
+            "options": []
+          }
+        ]
+      },
+      "record": {
+        "buttons": [
+          "Edit"
+        ],
+        "panels": [
+          "Stream"
+        ],
+        "menu": [
+          "Remove",
+          "Duplicate",
+          "View Followers",
+          "View Audit Log",
+          "View User Access",
+          "Complete"
+        ]
+      }
+    },
+    {
+      "route": "#Case",
+      "label": "Cases",
+      "columns": [
+        "Name",
+        "Number",
+        "Status",
+        "Priority",
+        "Account",
+        "Assigned User"
+      ],
+      "actions": [
+        "Create Case"
+      ],
+      "filters": [
+        "Assigned User",
+        "Teams",
+        "Collaborators",
+        "Status",
+        "Priority",
+        "Account",
+        "Contact",
+        "Number",
+        "Name",
+        "Description",
+        "Hidden from Portal",
+        "Created At",
+        "Created By",
+        "Modified At",
+        "Stream Updated At"
+      ],
+      "presets": [
+        "All",
+        "Open",
+        "Closed",
+        "Remove Filter",
+        "Save Filter"
+      ],
+      "create": {
+        "route": "#Case/create",
+        "fields": [
+          {
+            "name": "name",
+            "label": "Name",
+            "required": true,
+            "kind": "text",
+            "options": []
+          },
+          {
+            "name": "number",
+            "label": "Number",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "status",
+            "label": "Status",
+            "required": false,
+            "kind": "dropdown",
+            "options": [
+              "New",
+              "Assigned",
+              "Pending",
+              "Closed",
+              "Rejected",
+              "Duplicate"
+            ]
+          },
+          {
+            "name": "account",
+            "label": "Account",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "priority",
+            "label": "Priority",
+            "required": false,
+            "kind": "dropdown",
+            "options": []
+          },
+          {
+            "name": "contacts",
+            "label": "Contacts",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "type",
+            "label": "Type",
+            "required": false,
+            "kind": "dropdown",
+            "options": []
+          },
+          {
+            "name": "description",
+            "label": "Description",
+            "required": false,
+            "kind": "textarea",
+            "options": []
+          },
+          {
+            "name": "attachments",
+            "label": "Attachments",
+            "required": false,
+            "kind": "file",
+            "options": []
+          },
+          {
+            "name": "assignedUser",
+            "label": "Assigned User",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "teams",
+            "label": "Teams",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "collaborators",
+            "label": "Collaborators",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "isInternal",
+            "label": "Hidden from Portal",
+            "required": false,
+            "kind": "checkbox",
+            "options": []
+          }
+        ]
+      },
+      "record": {
+        "buttons": [
+          "Edit"
+        ],
+        "panels": [
+          "Stream",
+          "Knowledge Base Articles",
+          "Activities",
+          "History",
+          "Tasks"
+        ],
+        "menu": [
+          "Remove",
+          "Duplicate",
+          "View Followers",
+          "View Audit Log",
+          "View User Access",
+          "Close",
+          "Reject"
+        ]
+      }
+    },
+    {
+      "route": "#KnowledgeBaseArticle",
+      "label": "Knowledge Base",
+      "columns": [],
+      "actions": [
+        "Create Article"
+      ],
+      "filters": [
+        "Created At",
+        "Created By",
+        "Modified At",
+        "Expiration Date",
+        "Language",
+        "Type",
+        "Status",
+        "Portals",
+        "Publish Date",
+        "HTML",
+        "Assigned User",
+        "Teams"
+      ],
+      "presets": [
+        "All",
+        "Published",
+        "Remove Filter",
+        "Save Filter"
+      ],
+      "create": {
+        "route": "#KnowledgeBaseArticle/create",
+        "fields": [
+          {
+            "name": "name",
+            "label": "Name",
+            "required": true,
+            "kind": "text",
+            "options": []
+          },
+          {
+            "name": "status",
+            "label": "Status",
+            "required": false,
+            "kind": "dropdown",
+            "options": [
+              "Draft",
+              "In Review",
+              "Published",
+              "Archived"
+            ]
+          },
+          {
+            "name": "publishDate",
+            "label": "Publish Date",
+            "required": false,
+            "kind": "date",
+            "options": []
+          },
+          {
+            "name": "categories",
+            "label": "Categories",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "expirationDate",
+            "label": "Expiration Date",
+            "required": false,
+            "kind": "date",
+            "options": []
+          },
+          {
+            "name": "portals",
+            "label": "Portals",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "language",
+            "label": "Language",
+            "required": false,
+            "kind": "dropdown",
+            "options": []
+          },
+          {
+            "name": "body",
+            "label": "Body",
+            "required": false,
+            "kind": "textarea",
+            "options": []
+          },
+          {
+            "name": "attachments",
+            "label": "Attachments",
+            "required": false,
+            "kind": "file",
+            "options": []
+          },
+          {
+            "name": "isHtml",
+            "label": "HTML",
+            "required": false,
+            "kind": "checkbox",
+            "options": []
+          },
+          {
+            "name": "assignedUser",
+            "label": "Assigned User",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "teams",
+            "label": "Teams",
+            "required": false,
+            "kind": "link",
+            "options": []
+          }
+        ]
+      },
+      "record": null
+    },
+    {
+      "route": "#Document",
+      "label": "Documents",
+      "columns": [
+        "Name",
+        "File",
+        "Status",
+        "Created At"
+      ],
+      "actions": [
+        "Create Document"
+      ],
+      "filters": [
+        "Assigned User",
+        "Teams",
+        "Accounts",
+        "Created At",
+        "Created By",
+        "Modified At",
+        "Expiration Date",
+        "Type",
+        "Status",
+        "Publish Date"
+      ],
+      "presets": [
+        "All",
+        "Active",
+        "Draft",
+        "Remove Filter",
+        "Save Filter"
+      ],
+      "create": {
+        "route": "#Document/create",
+        "fields": [
+          {
+            "name": "file",
+            "label": "File",
+            "required": true,
+            "kind": "file",
+            "options": []
+          },
+          {
+            "name": "name",
+            "label": "Name",
+            "required": true,
+            "kind": "text",
+            "options": []
+          },
+          {
+            "name": "folder",
+            "label": "Folder",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "type",
+            "label": "Type",
+            "required": false,
+            "kind": "dropdown",
+            "options": [
+              "Contract",
+              "NDA",
+              "EULA",
+              "License Agreement"
+            ]
+          },
+          {
+            "name": "publishDate",
+            "label": "Publish Date",
+            "required": true,
+            "kind": "date",
+            "options": []
+          },
+          {
+            "name": "status",
+            "label": "Status",
+            "required": false,
+            "kind": "dropdown",
+            "options": []
+          },
+          {
+            "name": "expirationDate",
+            "label": "Expiration Date",
+            "required": false,
+            "kind": "date",
+            "options": []
+          },
+          {
+            "name": "description",
+            "label": "Description",
+            "required": false,
+            "kind": "textarea",
+            "options": []
+          },
+          {
+            "name": "assignedUser",
+            "label": "Assigned User",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "teams",
+            "label": "Teams",
+            "required": false,
+            "kind": "link",
+            "options": []
+          }
+        ]
+      },
+      "record": {
+        "buttons": [
+          "Edit"
+        ],
+        "panels": [
+          "Details",
+          "Accounts"
+        ],
+        "menu": [
+          "Remove",
+          "Duplicate",
+          "View Audit Log",
+          "View User Access"
+        ]
+      }
+    },
+    {
+      "route": "#Product",
+      "label": "Products",
+      "columns": [],
+      "actions": [
+        "Create Product"
+      ],
+      "filters": [
+        "Brand",
+        "Type",
+        "Item Type",
+        "Sellable",
+        "Purchasable",
+        "Subscribable",
+        "Suppliers",
+        "Available",
+        "On Hand",
+        "Warehouses (On Hand)",
+        "Part Number",
+        "Track Inventory",
+        "Inventory Number Type",
+        "Removal Strategy",
+        "Expiration Days",
+        "Tax Classes",
+        "Teams",
+        "Created At"
+      ],
+      "presets": [
+        "All",
+        "Active",
+        "Remove Filter",
+        "Save Filter"
+      ],
+      "create": {
+        "route": "#Product/create",
+        "fields": [
+          {
+            "name": "name",
+            "label": "Name",
+            "required": true,
+            "kind": "text",
+            "options": []
+          },
+          {
+            "name": "status",
+            "label": "Status",
+            "required": false,
+            "kind": "dropdown",
+            "options": [
+              "Active",
+              "Inactive"
+            ]
+          },
+          {
+            "name": "category",
+            "label": "Category",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "type",
+            "label": "Type",
+            "required": false,
+            "kind": "dropdown",
+            "options": []
+          },
+          {
+            "name": "brand",
+            "label": "Brand",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "template",
+            "label": "Template",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "variantAttributeOptions",
+            "label": "Attribute Values",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "quantity",
+            "label": "Available",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "quantityReserved",
+            "label": "Reserved",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "quantityOnHand",
+            "label": "On Hand",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "quantitySoftReserved",
+            "label": "Soft-Reserved",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "quantityInTransit",
+            "label": "In Transit",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "quantityOnOrder",
+            "label": "On Order",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "isSellable",
+            "label": "Sellable",
+            "required": false,
+            "kind": "checkbox",
+            "options": []
+          },
+          {
+            "name": "isPurchasable",
+            "label": "Purchasable",
+            "required": false,
+            "kind": "checkbox",
+            "options": []
+          },
+          {
+            "name": "isSubscribable",
+            "label": "Subscribable",
+            "required": false,
+            "kind": "checkbox",
+            "options": []
+          },
+          {
+            "name": "isInventory",
+            "label": "Track Inventory",
+            "required": false,
+            "kind": "checkbox",
+            "options": []
+          },
+          {
+            "name": "itemType",
+            "label": "Item Type",
+            "required": false,
+            "kind": "dropdown",
+            "options": []
+          },
+          {
+            "name": "inventoryNumberType",
+            "label": "Inventory Number Type",
+            "required": false,
+            "kind": "dropdown",
+            "options": []
+          },
+          {
+            "name": "removalStrategy",
+            "label": "Removal Strategy",
+            "required": false,
+            "kind": "dropdown",
+            "options": []
+          },
+          {
+            "name": "expirationDays",
+            "label": "Expiration Days",
+            "required": false,
+            "kind": "text",
+            "options": []
+          },
+          {
+            "name": "taxClasses",
+            "label": "Tax Classes",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "partNumber",
+            "label": "Part Number",
+            "required": false,
+            "kind": "text",
+            "options": []
+          },
+          {
+            "name": "weight",
+            "label": "Weight",
+            "required": false,
+            "kind": "text",
+            "options": []
+          },
+          {
+            "name": "url",
+            "label": "URL",
+            "required": false,
+            "kind": "text",
+            "options": []
+          },
+          {
+            "name": "allowFractionalQuantity",
+            "label": "Allow Fractional Quantity",
+            "required": false,
+            "kind": "checkbox",
+            "options": []
+          },
+          {
+            "name": "costPrice",
+            "label": "Cost Price",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "isTaxFree",
+            "label": "Tax-free",
+            "required": false,
+            "kind": "checkbox",
+            "options": []
+          },
+          {
+            "name": "pricingType",
+            "label": "Pricing Type",
+            "required": false,
+            "kind": "dropdown",
+            "options": []
+          },
+          {
+            "name": "pricingFactor",
+            "label": "Pricing Factor",
+            "required": false,
+            "kind": "text",
+            "options": []
+          },
+          {
+            "name": "listPrice",
+            "label": "List Price",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "unitPrice",
+            "label": "Unit Price",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "description",
+            "label": "Description",
+            "required": false,
+            "kind": "textarea",
+            "options": []
+          },
+          {
+            "name": "attributes",
+            "label": "Attributes",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "teams",
+            "label": "Teams",
+            "required": false,
+            "kind": "link",
+            "options": []
+          }
+        ]
+      },
+      "record": null
+    },
+    {
+      "route": "#Quote",
+      "label": "Quotes",
+      "columns": [
+        "Name",
+        "Status",
+        "Account",
+        "Date Quoted",
+        "Net Total"
+      ],
+      "actions": [
+        "Create Quote"
+      ],
+      "filters": [
+        "Status",
+        "Account",
+        "Opportunity",
+        "Assigned User",
+        "Teams",
+        "Created At",
+        "Created By",
+        "Date Quoted",
+        "Expiration Date",
+        "Quote Number",
+        "Net Total (converted)",
+        "Grand Total (converted)",
+        "Price Book",
+        "Tax Inclusive Prices",
+        "Products",
+        "Shipping Provider",
+        "Tax Profile",
+        "Payment Terms Profile",
+        "Locked"
+      ],
+      "presets": [
+        "All",
+        "Open",
+        "Approved",
+        "Remove Filter",
+        "Save Filter"
+      ],
+      "create": {
+        "route": "#Quote/create",
+        "fields": [
+          {
+            "name": "number",
+            "label": "Quote Number",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "account",
+            "label": "Account",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "status",
+            "label": "Status",
+            "required": false,
+            "kind": "dropdown",
+            "options": [
+              "Draft",
+              "Presented",
+              "Approved",
+              "Canceled"
+            ]
+          },
+          {
+            "name": "opportunity",
+            "label": "Opportunity",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "amount",
+            "label": "Net Total",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "dateQuoted",
+            "label": "Date Quoted",
+            "required": false,
+            "kind": "date",
+            "options": []
+          },
+          {
+            "name": "expirationDate",
+            "label": "Expiration Date",
+            "required": false,
+            "kind": "date",
+            "options": []
+          },
+          {
+            "name": "billingAddress",
+            "label": "Billing Address",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "shippingAddress",
+            "label": "Shipping Address",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "billingContact",
+            "label": "Billing Contact",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "shippingContact",
+            "label": "Shipping Contact",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "tax",
+            "label": "Tax Profile",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "shippingProvider",
+            "label": "Shipping Provider",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "priceBook",
+            "label": "Price Book",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "isTaxInclusive",
+            "label": "Tax Inclusive Prices",
+            "required": false,
+            "kind": "checkbox",
+            "options": []
+          },
+          {
+            "name": "paymentTermsProfile",
+            "label": "Payment Terms Profile",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "description",
+            "label": "Description",
+            "required": false,
+            "kind": "textarea",
+            "options": []
+          },
+          {
+            "name": "assignedUser",
+            "label": "Assigned User",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "teams",
+            "label": "Teams",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "inventoryStatus",
+            "label": "Inventory Status",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "isLocked",
+            "label": "Locked",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          }
+        ]
+      },
+      "record": {
+        "buttons": [
+          "Edit"
+        ],
+        "panels": [
+          "Overview",
+          "Details",
+          "Items",
+          "Sales Orders",
+          "Invoices"
+        ],
+        "menu": [
+          "Remove",
+          "Duplicate",
+          "View Audit Log",
+          "View User Access",
+          "Convert Currency",
+          "Print to PDF",
+          "Send in Email",
+          "View Tax Details",
+          "Lock"
+        ]
+      }
+    },
+    {
+      "route": "#SalesOrder",
+      "label": "Sales Orders",
+      "columns": [
+        "Name",
+        "Status",
+        "Account",
+        "Date Ordered",
+        "Net Total"
+      ],
+      "actions": [
+        "Create Sales Order"
+      ],
+      "filters": [
+        "Status",
+        "Account",
+        "Opportunity",
+        "Quote",
+        "Assigned User",
+        "Teams",
+        "Created At",
+        "Created By",
+        "Date Ordered",
+        "Number",
+        "Net Total (converted)",
+        "Grand Total (converted)",
+        "Price Book",
+        "Tax Inclusive Prices",
+        "Delivery Created",
+        "Products",
+        "Shipping Provider",
+        "Tax Profile",
+        "Payment Terms Profile",
+        "Locked",
+        "Hard-Locked"
+      ],
+      "presets": [
+        "All",
+        "Open",
+        "Completed",
+        "Remove Filter",
+        "Save Filter"
+      ],
+      "create": {
+        "route": "#SalesOrder/create",
+        "fields": [
+          {
+            "name": "number",
+            "label": "Number",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "account",
+            "label": "Account",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "status",
+            "label": "Status",
+            "required": false,
+            "kind": "dropdown",
+            "options": [
+              "Draft",
+              "Ready",
+              "Completed",
+              "Canceled"
+            ]
+          },
+          {
+            "name": "quote",
+            "label": "Quote",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "amount",
+            "label": "Net Total",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "opportunity",
+            "label": "Opportunity",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "dateOrdered",
+            "label": "Date Ordered",
+            "required": false,
+            "kind": "date",
+            "options": []
+          },
+          {
+            "name": "dateInvoiced",
+            "label": "Date Invoiced",
+            "required": false,
+            "kind": "date",
+            "options": []
+          },
+          {
+            "name": "billingAddress",
+            "label": "Billing Address",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "shippingAddress",
+            "label": "Shipping Address",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "billingContact",
+            "label": "Billing Contact",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "shippingContact",
+            "label": "Shipping Contact",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "tax",
+            "label": "Tax Profile",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "shippingProvider",
+            "label": "Shipping Provider",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "priceBook",
+            "label": "Price Book",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "isTaxInclusive",
+            "label": "Tax Inclusive Prices",
+            "required": false,
+            "kind": "checkbox",
+            "options": []
+          },
+          {
+            "name": "paymentTermsProfile",
+            "label": "Payment Terms Profile",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "description",
+            "label": "Description",
+            "required": false,
+            "kind": "textarea",
+            "options": []
+          },
+          {
+            "name": "assignedUser",
+            "label": "Assigned User",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "teams",
+            "label": "Teams",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "inventoryStatus",
+            "label": "Inventory Status",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "isDeliveryCreated",
+            "label": "Delivery Created",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "isLocked",
+            "label": "Locked",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "isHardLocked",
+            "label": "Hard-Locked",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          }
+        ]
+      },
+      "record": {
+        "buttons": [
+          "Edit"
+        ],
+        "panels": [
+          "Overview",
+          "Details",
+          "Items",
+          "Delivery Orders",
+          "Invoices",
+          "Return Orders"
+        ],
+        "menu": [
+          "Remove",
+          "Duplicate",
+          "View Audit Log",
+          "View User Access",
+          "Convert Currency",
+          "Print to PDF",
+          "Send in Email",
+          "View Tax Details"
+        ]
+      }
+    },
+    {
+      "route": "#Invoice",
+      "label": "Invoices",
+      "columns": [
+        "Name",
+        "Status",
+        "Account",
+        "Date Invoiced",
+        "Grand Total"
+      ],
+      "actions": [
+        "Create Invoice"
+      ],
+      "filters": [
+        "Status",
+        "Type",
+        "Account",
+        "Opportunity",
+        "Quote",
+        "Sales Order",
+        "Assigned User",
+        "Teams",
+        "Created At",
+        "Created By",
+        "Date Invoiced",
+        "Due Date",
+        "Posting Date",
+        "Overdue Days",
+        "Number",
+        "Net Total (converted)",
+        "Grand Total (converted)",
+        "Amount Due",
+        "Price Book",
+        "Tax Inclusive Prices",
+        "Products",
+        "Buyer Reference",
+        "Note",
+        "Payment Methods",
+        "Shipping Provider",
+        "Tax Profile",
+        "Rounding Profile",
+        "Payment Terms Profile",
+        "Issued",
+        "Locked"
+      ],
+      "presets": [
+        "All",
+        "Open",
+        "Paid",
+        "Remove Filter",
+        "Save Filter"
+      ],
+      "create": {
+        "route": "#Invoice/create",
+        "fields": [
+          {
+            "name": "number",
+            "label": "Number",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "account",
+            "label": "Account",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "status",
+            "label": "Status",
+            "required": false,
+            "kind": "dropdown",
+            "options": [
+              "Draft",
+              "Issued",
+              "Paid",
+              "Canceled"
+            ]
+          },
+          {
+            "name": "salesOrder",
+            "label": "Sales Order",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "grandTotalAmount",
+            "label": "Grand Total",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "quote",
+            "label": "Quote",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "dateInvoiced",
+            "label": "Date Invoiced",
+            "required": true,
+            "kind": "date",
+            "options": []
+          },
+          {
+            "name": "opportunity",
+            "label": "Opportunity",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "paymentTermsProfile",
+            "label": "Payment Terms Profile",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "dateDue",
+            "label": "Due Date",
+            "required": true,
+            "kind": "date",
+            "options": []
+          },
+          {
+            "name": "precedingInvoice",
+            "label": "Preceding Invoice",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "billingAddress",
+            "label": "Billing Address",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "shippingAddress",
+            "label": "Shipping Address",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "billingContact",
+            "label": "Billing Contact",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "shippingContact",
+            "label": "Shipping Contact",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "tax",
+            "label": "Tax Profile",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "shippingProvider",
+            "label": "Shipping Provider",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "priceBook",
+            "label": "Price Book",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "isTaxInclusive",
+            "label": "Tax Inclusive Prices",
+            "required": false,
+            "kind": "checkbox",
+            "options": []
+          },
+          {
+            "name": "paymentMethods",
+            "label": "Payment Methods",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "roundingProfile",
+            "label": "Rounding Profile",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "note",
+            "label": "Note",
+            "required": false,
+            "kind": "textarea",
+            "options": []
+          },
+          {
+            "name": "buyerReference",
+            "label": "Buyer Reference",
+            "required": false,
+            "kind": "text",
+            "options": []
+          },
+          {
+            "name": "paymentTermsNote",
+            "label": "Payment Terms Note",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "description",
+            "label": "Description",
+            "required": false,
+            "kind": "textarea",
+            "options": []
+          },
+          {
+            "name": "assignedUser",
+            "label": "Assigned User",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "teams",
+            "label": "Teams",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "amountDue",
+            "label": "Amount Due",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "postingDate",
+            "label": "Posting Date",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "isIssued",
+            "label": "Issued",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "isLocked",
+            "label": "Locked",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          }
+        ]
+      },
+      "record": {
+        "buttons": [
+          "Edit"
+        ],
+        "panels": [
+          "Overview",
+          "Details",
+          "Items",
+          "Incoming Allocations",
+          "Installments",
+          "Credit Notes",
+          "Debit Notes",
+          "Payment Requests"
+        ],
+        "menu": [
+          "Remove",
+          "Duplicate",
+          "View Audit Log",
+          "View User Access",
+          "Print to PDF",
+          "E-Invoice",
+          "Send in Email",
+          "View Tax Details",
+          "View Payment Means"
+        ]
+      }
+    },
+    {
+      "route": "#DeliveryOrder",
+      "label": "Delivery Orders",
+      "columns": [
+        "Name",
+        "Status",
+        "Account",
+        "Sales Order",
+        "Date Ordered"
+      ],
+      "actions": [
+        "Create Delivery Order"
+      ],
+      "filters": [
+        "Status",
+        "Account",
+        "Sales Order",
+        "Assigned User",
+        "Teams",
+        "Warehouse",
+        "Date Ordered",
+        "Shipping Date",
+        "Delivery Date",
+        "Shipping Address",
+        "Created At",
+        "Created By",
+        "Number",
+        "Products",
+        "Inventory Numbers",
+        "Shipping Provider",
+        "Locked",
+        "Hard-Locked"
+      ],
+      "presets": [
+        "All",
+        "Open",
+        "Completed",
+        "Remove Filter",
+        "Save Filter"
+      ],
+      "create": {
+        "route": "#DeliveryOrder/create",
+        "fields": [
+          {
+            "name": "number",
+            "label": "Number",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "account",
+            "label": "Account",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "status",
+            "label": "Status",
+            "required": false,
+            "kind": "dropdown",
+            "options": [
+              "Draft",
+              "Ready",
+              "In Progress",
+              "Completed",
+              "Canceled",
+              "Failed"
+            ]
+          },
+          {
+            "name": "salesOrder",
+            "label": "Sales Order",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "dateOrdered",
+            "label": "Date Ordered",
+            "required": false,
+            "kind": "date",
+            "options": []
+          },
+          {
+            "name": "shippingDate",
+            "label": "Shipping Date",
+            "required": false,
+            "kind": "date",
+            "options": []
+          },
+          {
+            "name": "deliveryDate",
+            "label": "Delivery Date",
+            "required": false,
+            "kind": "date",
+            "options": []
+          },
+          {
+            "name": "warehouse",
+            "label": "Warehouse",
+            "required": true,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "shippingContact",
+            "label": "Shipping Contact",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "shippingAddress",
+            "label": "Shipping Address",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "shippingProvider",
+            "label": "Shipping Provider",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "description",
+            "label": "Description",
+            "required": false,
+            "kind": "textarea",
+            "options": []
+          },
+          {
+            "name": "assignedUser",
+            "label": "Assigned User",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "teams",
+            "label": "Teams",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "inventoryStatus",
+            "label": "Inventory Status",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "isLocked",
+            "label": "Locked",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "isHardLocked",
+            "label": "Hard-Locked",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          }
+        ]
+      },
+      "record": {
+        "buttons": [
+          "Edit"
+        ],
+        "panels": [
+          "Overview",
+          "Details",
+          "Items"
+        ],
+        "menu": [
+          "Remove",
+          "Duplicate",
+          "View Audit Log",
+          "View User Access",
+          "Convert Currency",
+          "Print to PDF",
+          "Send in Email"
+        ]
+      }
+    },
+    {
+      "route": "#ReturnOrder",
+      "label": "Return Orders",
+      "columns": [],
+      "actions": [
+        "Create Return Order"
+      ],
+      "filters": [
+        "Status",
+        "Account",
+        "Sales Order",
+        "Assigned User",
+        "Teams",
+        "Date Ordered",
+        "Ship to Warehouse",
+        "Created At",
+        "Created By",
+        "Number",
+        "Net Total (converted)",
+        "Grand Total (converted)",
+        "Products",
+        "Shipping Provider",
+        "Tax Profile",
+        "Locked"
+      ],
+      "presets": [
+        "All",
+        "Open",
+        "Completed",
+        "Remove Filter",
+        "Save Filter"
+      ],
+      "create": {
+        "route": "#ReturnOrder/create",
+        "fields": [
+          {
+            "name": "number",
+            "label": "Number",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "account",
+            "label": "Account",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "status",
+            "label": "Status",
+            "required": false,
+            "kind": "dropdown",
+            "options": [
+              "Draft",
+              "Released",
+              "Completed",
+              "Canceled"
+            ]
+          },
+          {
+            "name": "salesOrder",
+            "label": "Sales Order",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "amount",
+            "label": "Net Total",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "dateOrdered",
+            "label": "Date Ordered",
+            "required": false,
+            "kind": "date",
+            "options": []
+          },
+          {
+            "name": "deliveryDate",
+            "label": "Delivery Date",
+            "required": false,
+            "kind": "date",
+            "options": []
+          },
+          {
+            "name": "billingAddress",
+            "label": "Billing Address",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "warehouse",
+            "label": "Ship to Warehouse",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "fromAddress",
+            "label": "Ship from Address",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "shippingAddress",
+            "label": "Shipping Address",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "billingContact",
+            "label": "Billing Contact",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "shippingContact",
+            "label": "Shipping Contact",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "tax",
+            "label": "Tax Profile",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "shippingProvider",
+            "label": "Shipping Provider",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "isTaxInclusive",
+            "label": "Tax Inclusive Prices",
+            "required": false,
+            "kind": "checkbox",
+            "options": []
+          },
+          {
+            "name": "description",
+            "label": "Description",
+            "required": false,
+            "kind": "textarea",
+            "options": []
+          },
+          {
+            "name": "assignedUser",
+            "label": "Assigned User",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "teams",
+            "label": "Teams",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "isReceiptFullyCreated",
+            "label": "Receipt Fully Created",
+            "required": false,
+            "kind": "checkbox",
+            "options": []
+          },
+          {
+            "name": "isLocked",
+            "label": "Locked",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          }
+        ]
+      },
+      "record": null
+    },
+    {
+      "route": "#CreditNote",
+      "label": "Credit Notes",
+      "columns": [],
+      "actions": [
+        "Create Credit Note"
+      ],
+      "filters": [
+        "Status",
+        "Account",
+        "Preceding Invoice",
+        "Billing Contact",
+        "Assigned User",
+        "Teams",
+        "Created At",
+        "Created By",
+        "Date Issued",
+        "Due Date",
+        "Posting Date",
+        "Number",
+        "Net Total (converted)",
+        "Grand Total (converted)",
+        "Remaining Amount",
+        "Products",
+        "Tax Profile",
+        "Rounding Profile",
+        "Issued",
+        "Locked"
+      ],
+      "presets": [
+        "All",
+        "Open",
+        "Resolved",
+        "Remove Filter",
+        "Save Filter"
+      ],
+      "create": {
+        "route": "#CreditNote/create",
+        "fields": [
+          {
+            "name": "number",
+            "label": "Number",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "account",
+            "label": "Account",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "status",
+            "label": "Status",
+            "required": false,
+            "kind": "dropdown",
+            "options": [
+              "Draft",
+              "Issued",
+              "Resolved",
+              "Canceled"
+            ]
+          },
+          {
+            "name": "invoice",
+            "label": "Preceding Invoice",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "grandTotalAmount",
+            "label": "Grand Total",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "dateIssued",
+            "label": "Date Issued",
+            "required": false,
+            "kind": "date",
+            "options": []
+          },
+          {
+            "name": "dateDue",
+            "label": "Due Date",
+            "required": false,
+            "kind": "date",
+            "options": []
+          },
+          {
+            "name": "billingContact",
+            "label": "Billing Contact",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "buyerReference",
+            "label": "Buyer Reference",
+            "required": false,
+            "kind": "text",
+            "options": []
+          },
+          {
+            "name": "tax",
+            "label": "Tax Profile",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "roundingProfile",
+            "label": "Rounding Profile",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "isTaxInclusive",
+            "label": "Tax Inclusive Prices",
+            "required": false,
+            "kind": "checkbox",
+            "options": []
+          },
+          {
+            "name": "description",
+            "label": "Description",
+            "required": false,
+            "kind": "textarea",
+            "options": []
+          },
+          {
+            "name": "allocations",
+            "label": "Allocations",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "unallocatedAmount",
+            "label": "Unallocated Amount",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "assignedUser",
+            "label": "Assigned User",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "teams",
+            "label": "Teams",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "amountDue",
+            "label": "Remaining Amount",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "postingDate",
+            "label": "Posting Date",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "isIssued",
+            "label": "Issued",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "isLocked",
+            "label": "Locked",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          }
+        ]
+      },
+      "record": null
+    },
+    {
+      "route": "#Supplier",
+      "label": "Suppliers",
+      "columns": [
+        "Name",
+        "Account",
+        "Status"
+      ],
+      "actions": [
+        "Create Supplier"
+      ],
+      "filters": [
+        "Status"
+      ],
+      "presets": [
+        "All",
+        "Active",
+        "Remove Filter",
+        "Save Filter"
+      ],
+      "create": {
+        "route": "#Supplier/create",
+        "fields": [
+          {
+            "name": "name",
+            "label": "Name",
+            "required": true,
+            "kind": "text",
+            "options": []
+          },
+          {
+            "name": "account",
+            "label": "Account",
+            "required": true,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "status",
+            "label": "Status",
+            "required": false,
+            "kind": "dropdown",
+            "options": [
+              "Active",
+              "Inactive"
+            ]
+          },
+          {
+            "name": "description",
+            "label": "Description",
+            "required": false,
+            "kind": "textarea",
+            "options": []
+          },
+          {
+            "name": "assignedUser",
+            "label": "Assigned User",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "teams",
+            "label": "Teams",
+            "required": false,
+            "kind": "link",
+            "options": []
+          }
+        ]
+      },
+      "record": {
+        "buttons": [
+          "Edit"
+        ],
+        "panels": [
+          "Prices"
+        ],
+        "menu": [
+          "Remove",
+          "Duplicate",
+          "View Audit Log",
+          "View User Access",
+          "Lock"
+        ]
+      }
+    },
+    {
+      "route": "#PurchaseOrder",
+      "label": "Purchase Orders",
+      "columns": [
+        "Name",
+        "Status",
+        "Supplier",
+        "Date Ordered",
+        "Grand Total"
+      ],
+      "actions": [
+        "Create Purchase Order"
+      ],
+      "filters": [
+        "Status",
+        "Supplier",
+        "Assigned User",
+        "Teams",
+        "Date Ordered",
+        "Ship to Warehouse",
+        "Created At",
+        "Created By",
+        "Number",
+        "Net Total (converted)",
+        "Grand Total (converted)",
+        "Products",
+        "Shipping Provider",
+        "Tax Profile",
+        "Locked"
+      ],
+      "presets": [
+        "All",
+        "Open",
+        "Completed",
+        "Remove Filter",
+        "Save Filter"
+      ],
+      "create": {
+        "route": "#PurchaseOrder/create",
+        "fields": [
+          {
+            "name": "number",
+            "label": "Number",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "supplier",
+            "label": "Supplier",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "status",
+            "label": "Status",
+            "required": false,
+            "kind": "dropdown",
+            "options": [
+              "Draft",
+              "Released",
+              "Completed",
+              "Canceled"
+            ]
+          },
+          {
+            "name": "grandTotalAmount",
+            "label": "Grand Total",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "dateOrdered",
+            "label": "Date Ordered",
+            "required": false,
+            "kind": "date",
+            "options": []
+          },
+          {
+            "name": "deliveryDate",
+            "label": "Delivery Date",
+            "required": false,
+            "kind": "date",
+            "options": []
+          },
+          {
+            "name": "warehouse",
+            "label": "Ship to Warehouse",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "supplierAddress",
+            "label": "Supplier Address",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "shippingAddress",
+            "label": "Shipping Address",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          },
+          {
+            "name": "billingContact",
+            "label": "Billing Contact",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "shippingContact",
+            "label": "Shipping Contact",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "tax",
+            "label": "Tax Profile",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "shippingProvider",
+            "label": "Shipping Provider",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "description",
+            "label": "Description",
+            "required": false,
+            "kind": "textarea",
+            "options": []
+          },
+          {
+            "name": "assignedUser",
+            "label": "Assigned User",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "teams",
+            "label": "Teams",
+            "required": false,
+            "kind": "link",
+            "options": []
+          },
+          {
+            "name": "isReceiptFullyCreated",
+            "label": "Receipt Fully Created",
+            "required": false,
+            "kind": "checkbox",
+            "options": []
+          },
+          {
+            "name": "isLocked",
+            "label": "Locked",
+            "required": false,
+            "kind": "composite",
+            "options": []
+          }
+        ]
+      },
+      "record": {
+        "buttons": [
+          "Edit"
+        ],
+        "panels": [
+          "Overview",
+          "Details",
+          "Items",
+          "Receipt Orders",
+          "Bills"
+        ],
+        "menu": [
+          "Remove",
+          "Duplicate",
+          "View Audit Log",
+          "View User Access",
+          "Convert Currency",
+          "Print to PDF",
+          "Send in Email",
+          "View Tax Details"
+        ]
+      }
+    }
+  ]
+}
