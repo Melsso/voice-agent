@@ -519,6 +519,7 @@ def create_app(
         await ws.accept()
         guard: Guard | None = app.state.guard
         client = client_id(ws)
+        logging.getLogger("uvicorn.error").info("websocket client %s", client)
         if guard is not None:
             left = guard.hit(client, "connect")
             if left:
