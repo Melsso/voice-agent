@@ -1,10 +1,21 @@
-__pycache__/
-*.py[oc]
-build/
-dist/
-wheels/
+node_modules/ 
+ui/build/
+ui/dist/ 
+ui/public/vad/ 
+ui/wheels/
 *.egg-info
+.DS_Store
 
-.venv
+.venv/
+__pycache__/
+.pytest_cache/ 
+.ruff_cache/ 
+.mypy_cache/ 
+backend/voices/
+backend/.env 
+.env
 
-/infrastructure/browser/.env
+e2e_report.json
+
+crawl/debug.png 
+crawl/map.new.json 
