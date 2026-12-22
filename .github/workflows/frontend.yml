@@ -6,7 +6,7 @@ on:
       - ui/**
       - .github/workflows/frontend.yml
   push:
-    branches: [main, dev]
+    branches: [main, dev, single-process-agent]
     paths:
       - ui/**
       - .github/workflows/frontend.yml

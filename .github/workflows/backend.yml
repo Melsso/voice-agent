@@ -6,7 +6,7 @@ on:
       - backend/**
       - .github/workflows/backend.yml
   push:
-    branches: [main, dev]
+    branches: [main, dev, single-process-agent]
     paths:
       - backend/**
       - .github/workflows/backend.yml
