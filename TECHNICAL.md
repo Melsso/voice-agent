@@ -327,7 +327,7 @@ once the field is left.
 - **The stop window depends on speech recognition.** The safeguard cannot be better than
   recognition of "stop", "no" and corrections. A late or misheard correction cannot stop the
   save, and a misheard "yes" cancels it.
-- **The model sometimes speaks twice before an action.** In 8 of 24 benchmark runs it wrote text 
+- **In about a third of the runs the model speaks twice before an action.** In 8 of 24 benchmark runs it wrote text 
   before a tool call, and that text is spoken in addition to the action's own sentence. The prompt 
   asks it not to. A sturdier fix is to hold each turn's text until the model finishes, and drop it 
   if a tool call follows. That delays every final reply by about one generation, which I have not 

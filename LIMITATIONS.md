@@ -12,7 +12,7 @@ during testing, it says so. Where it is an assumption, it says that too.
 - **Echo is possible without headphones.** The agent's voice can reach the microphone and be treated as the user. In one early test a save was aborted with "speech was heard but its words never arrived": the browser reported speech, but no words came back within 15 seconds. The cause was not established. In a later full manual session on laptop speakers, with saves, corrections and a delete, no echo problem was seen. Headphones are still recommended.
 - **English only.** Recognition, the voice and the prompts are English.
 - **No push-to-talk.** The microphone is always listening while a session runs.
-- **Tested on a few setups.** Desktop Chrome on macOS, and <phone and browser> on Wi-Fi over the public link. Other browsers are untested.
+- **Tested on a few setups.** Desktop Chrome on macOS, and Brave on iOS over Wi-Fi, both through the public link. Other browsers are untested.
 
 ## Saving and deleting
 
@@ -79,9 +79,9 @@ during testing, it says so. Where it is an assumption, it says that too.
   deliberately hostile record in the shared demo.
 - **Time to a saved contact is about 17 seconds in the benchmark,** most of it speech. The agent
   says a sentence before every action, reads the values back, and waits for the stop window.
-- **The model often speaks before it acts, on top of the action's own sentence.** In 8 of the 24 
+- **In about a third of the runs the model speaks before it acts, on top of the action's own sentence.** In 8 of the 24 
   benchmark runs the model wrote text before a tool call (a count from the saved traces), and that 
-  text is spoken as well. In the case I read in detail it was a third-person planning sentence: 
+  text is spoken as well. In one trace it was a third-person planning sentence: 
   "The user gave first name Ada and last name ..., so I can fill both". The extra sentence slows 
   the action, because speech is queued one sentence at a time.
 - **Record ids are hidden** from speech and from the conversation panel. The model still sees

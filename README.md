@@ -13,7 +13,7 @@ More documents:
 
 ## Try it
 
-Open the link, press **Start a session**, allow the microphone, and use headphones. Without
+Open the demo link that came with this repository (the address changes whenever the demo is restarted, so it is not stored here), press **Start a session**, allow the microphone, and use headphones. Without
 headphones the agent can hear itself. You can also type into the box instead of speaking.
 
 Things to say:
