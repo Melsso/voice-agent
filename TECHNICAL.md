@@ -12,6 +12,40 @@ asks when something is unclear, and explains accurately what it did. Three thing
 design: interruptions have to work at any moment, the agent must never claim a success the page
 does not show, and every failure has to be traceable afterwards.
 
+## Stack
+
+| Layer | What is used |
+|---|---|
+| Backend | Python 3.11, FastAPI and uvicorn, pydantic, managed with uv |
+| Browser control | Playwright driving headless Chromium, one context per session, streamed to the visitor as JPEG frames through the Chrome DevTools screencast |
+| Model | Anthropic API, Claude Haiku 5.5 (configurable), with streaming, tool use and prompt caching |
+| Speech to text | faster-whisper, `small.en` model, on the Apple GPU with a CPU fallback |
+| Text to speech | Piper, `en_US-lessac-medium` voice |
+| Voice detection | Silero voice-activity detection in the browser (`@ricky0123/vad-web`, `onnxruntime-web`) |
+| Interface | React 19, TypeScript, Vite, Tailwind CSS 4 |
+| Transport | One websocket carrying JSON messages, JPEG frames and PCM audio clips |
+| Public access | A Cloudflare quick tunnel (`cloudflared`) from a laptop |
+| Target application | The EspoCRM public demo (https://demo.us.espocrm.com/), described by a pack and a crawled interface map |
+| Checks | pytest, ruff, mypy (strict), ESLint, Prettier, GitHub Actions, and a scenario benchmark |
+
+### How the agent reads and acts on the interface, in short
+
+- **Reading.** A script injected into the page lists the visible controls (links, buttons, text
+  fields, dropdowns) with a number, a role, a name, the current value, whether the field is
+  required, any error and the options of a dropdown, followed by the visible text. The model sees
+  this text list, not a screenshot. The numbers are stored on the page elements, so a later
+  `click 7` reaches the same element.
+- **Acting.** Nine tools: `observe`, `click`, `fill`, `select`, `choose` (for search-and-pick
+  fields), `unset`, `goto` (allowed routes only), `commit` (the only way to press Save or Create)
+  and `action_log`. Playwright performs the action in the page, and a cursor and a caption show
+  what is happening. After each action the agent waits until the page is quiet, meaning no pending
+  requests and no page changes for 400 ms, and gets the new list of controls back.
+- **Checking.** The page, not the model, decides whether a save worked: the address becomes the
+  record's page, a duplicate dialog appears, or a field error shows. The agent may only say
+  something was saved when that evidence is there.
+
+The sections below explain each of these choices and their limits.
+
 ## Architecture
 
 ```mermaid
